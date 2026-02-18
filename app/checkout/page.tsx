@@ -1,11 +1,11 @@
 "use client";
 import {
-    Trash2,
-    Plus,
-    Minus,
-    ShoppingCart,
-    ArrowLeft,
-    BookOpen,
+  Trash2,
+  Plus,
+  Minus,
+  ShoppingCart,
+  ArrowLeft,
+  BookOpen,
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -15,428 +15,414 @@ import axios from "axios";
 import { useCart } from "../context/cartContext";
 
 export default function CheckoutPage() {
-    const { cart, removeFromCart, updateQuantity, cartTotal, clearCart } =
-        useCart();
-    const router = useRouter();
-    const [loading, setLoading] = useState(false);
-    const [formData, setFormData] = useState({
-        name: "",
-        address: "",
-        phone: "",
-        email: "",
-        city: "",
-        state: "",
-        country: "Pakistan",
-        paymentMethod: "cash_on_delivery",
-    });
-    const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const { cart, removeFromCart, updateQuantity, cartTotal, clearCart } =
+    useCart();
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    address: "",
+    phone: "",
+    email: "",
+    city: "",
+    state: "",
+    country: "Pakistan",
+    paymentMethod: "cash_on_delivery",
+  });
+  const [availableCities, setAvailableCities] = useState<string[]>([]);
 
-    const provinceCities: { [key: string]: string[] } = {
-        Sindh: [
-            "Karachi",
-            "Hyderabad",
-            "Sukkur",
-            "Larkana",
-            "Mirpur Khas",
-            "Kotri",
-            "Nawabshah",
-        ],
-        Punjab: [
-            "Lahore",
-            "Rawalpindi",
-            "Faisalabad",
-            "Multan",
-            "Sialkot",
-            "Gujranwala",
-            "Bahawalpur",
-            "Sargodha",
-            "Sheikhupura",
-            "Rahim Yar Khan",
-            "Jhang",
-            "Dera Ghazi Khan",
-            "Gujrat",
-            "Sahiwal",
-            "Wah Cantonment",
-            "Kasur",
-            "Okara",
-            "Chiniot",
-            "Khanpur",
-            "Hafizabad",
-        ],
-        "Khyber Pakhtunkhwa": ["Peshawar", "Mardan", "Mingora", "Abbottabad"],
-        Balochistan: ["Quetta"],
-        "Gilgit-Baltistan": [],
-        "Azad Kashmir": [],
-        "Islamabad Capital Territory": ["Islamabad"],
-    };
+  const provinceCities: { [key: string]: string[] } = {
+    Sindh: [
+      "Karachi",
+      "Hyderabad",
+      "Sukkur",
+      "Larkana",
+      "Mirpur Khas",
+      "Kotri",
+      "Nawabshah",
+    ],
+    Punjab: [
+      "Lahore",
+      "Rawalpindi",
+      "Faisalabad",
+      "Multan",
+      "Sialkot",
+      "Gujranwala",
+      "Bahawalpur",
+      "Sargodha",
+      "Sheikhupura",
+      "Rahim Yar Khan",
+      "Jhang",
+      "Dera Ghazi Khan",
+      "Gujrat",
+      "Sahiwal",
+      "Wah Cantonment",
+      "Kasur",
+      "Okara",
+      "Chiniot",
+      "Khanpur",
+      "Hafizabad",
+    ],
+    "Khyber Pakhtunkhwa": ["Peshawar", "Mardan", "Mingora", "Abbottabad"],
+    Balochistan: ["Quetta"],
+    "Gilgit-Baltistan": [],
+    "Azad Kashmir": [],
+    "Islamabad Capital Territory": ["Islamabad"],
+  };
 
-    const grandTotal = cartTotal;
+  const grandTotal = cartTotal;
 
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-    ) => {
-        const { name, value } = e.target;
-        if (name === "state") {
-            setFormData({
-                ...formData,
-                state: value,
-                city: "",
-            });
-            setAvailableCities(provinceCities[value] || []);
-        } else if (name === "phone") {
-            const numericValue = value.replace(/\D/g, "");
-            setFormData({
-                ...formData,
-                [name]: numericValue,
-            });
-        } else {
-            setFormData({
-                ...formData,
-                [name]: value,
-            });
-        }
-    };
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
+    const { name, value } = e.target;
+    if (name === "state") {
+      setFormData({ ...formData, state: value, city: "" });
+      setAvailableCities(provinceCities[value] || []);
+    } else if (name === "phone") {
+      setFormData({ ...formData, [name]: value.replace(/\D/g, "") });
+    } else {
+      setFormData({ ...formData, [name]: value });
+    }
+  };
 
-    const handleQuantityChange = async (
-        productId: string,
-        quantity: number
-    ) => {
-        if (quantity < 1) return;
-        try {
-            await updateQuantity(productId, quantity);
-        } catch (error) {
-            toast.error("Failed to update quantity");
-        }
-    };
+  const handleQuantityChange = async (productId: string, quantity: number) => {
+    if (quantity < 1) return;
+    try {
+      await updateQuantity(productId, quantity);
+    } catch {
+      toast.error("Failed to update quantity");
+    }
+  };
 
-    const handleRemove = async (productId: string) => {
-        try {
-            await removeFromCart(productId);
-            toast.success("Removed from cart");
-        } catch (error) {
-            toast.error("Failed to remove item");
-        }
-    };
+  const handleRemove = async (productId: string) => {
+    try {
+      await removeFromCart(productId);
+      toast.success("Removed from cart");
+    } catch {
+      toast.error("Failed to remove item");
+    }
+  };
 
-    const validateForm = () => {
-        const requiredFields = [
-            "name",
-            "address",
-            "phone",
-            "email",
-            "city",
-            "state",
-            "country",
-        ];
-        for (const field of requiredFields) {
-            if (!formData[field as keyof typeof formData]) {
-                toast.error(`Please fill in ${field}`);
-                return false;
-            }
-        }
+  const validateForm = () => {
+    const requiredFields = [
+      "name",
+      "address",
+      "phone",
+      "email",
+      "city",
+      "state",
+      "country",
+    ];
+    for (const field of requiredFields) {
+      if (!formData[field as keyof typeof formData]) {
+        toast.error(`Please fill in ${field}`);
+        return false;
+      }
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      toast.error("Invalid email address");
+      return false;
+    }
+    if (!/^03\d{9}$/.test(formData.phone)) {
+      toast.error(
+        "Invalid Pakistani phone number. Must be 11 digits starting with 03",
+      );
+      return false;
+    }
+    return true;
+  };
 
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(formData.email)) {
-            toast.error("Invalid email address");
-            return false;
-        }
+  const handlePlaceOrder = async () => {
+    if (cart.length === 0) {
+      toast.error("Cart is empty");
+      return;
+    }
+    if (!validateForm()) return;
+    setLoading(true);
+    try {
+      const response = await axios.post("/api/orders", {
+        cartItems: cart.map((item) => ({
+          productId: item.productId,
+          quantity: item.quantity,
+        })),
+        totalAmount: grandTotal,
+        shippingAddress: {
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          country: formData.country,
+        },
+        paymentMethod: formData.paymentMethod,
+      });
+      if (response.data.success) {
+        clearCart();
+        toast.success("Order placed successfully!");
+        router.push(`/orders/${response.data.order._id}`);
+      }
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Failed to place order");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        const phoneRegex = /^03\d{9}$/;
-        if (!phoneRegex.test(formData.phone)) {
-            toast.error(
-                "Invalid Pakistani phone number. Must be 11 digits starting with 03 (e.g., 03123456789)"
-            );
-            return false;
-        }
+  const inputClass =
+    "w-full px-4 py-3 bg-black/40 border border-amber-900/25 rounded-xl text-white placeholder-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition text-sm backdrop-blur-sm";
 
-        return true;
-    };
+  return (
+    <div className="min-h-screen bg-black">
+      {/* Ambient blob */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-64 bg-red-950/15 rounded-full blur-3xl" />
+      </div>
 
-    const handlePlaceOrder = async () => {
-        if (cart.length === 0) {
-            toast.error("Cart is empty");
-            return;
-        }
-        if (!validateForm()) return;
-
-        setLoading(true);
-        try {
-            const response = await axios.post("/api/orders", {
-                cartItems: cart.map((item) => ({
-                    productId: item.productId,
-                    quantity: item.quantity,
-                })),
-                totalAmount: grandTotal,
-                shippingAddress: {
-                    name: formData.name,
-                    email: formData.email,
-                    phone: formData.phone,
-                    address: formData.address,
-                    city: formData.city,
-                    state: formData.state,
-                    country: formData.country,
-                },
-                paymentMethod: formData.paymentMethod,
-            });
-
-            if (response.data.success) {
-                clearCart();
-                toast.success("Order placed successfully!");
-                router.push(`/orders/${response.data.order._id}`);
-            }
-        } catch (error: any) {
-            toast.error(
-                error.response?.data?.message || "Failed to place order"
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    return (
-        <div className="min-h-screen bg-slate-900">
-            <div className="bg-gradient-to-br from-slate-800 via-blue-900 to-sky-900 py-12">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center gap-3 mb-4">
-                        <ShoppingCart className="w-8 h-8 text-sky-400" />
-                        <h1 className="text-4xl font-bold text-white">
-                            Checkout
-                        </h1>
-                    </div>
-                    <p className="text-slate-300">
-                        Review and complete your order
-                    </p>
-                </div>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                {cart.length > 0 ? (
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                        <div className="lg:col-span-2 space-y-4">
-                            <h2 className="text-2xl font-bold text-white mb-4">
-                                Order Items
-                            </h2>
-                            {cart.map((item) => (
-                                <div
-                                    key={item.productId}
-                                    className="bg-slate-800 border border-slate-700 p-6 rounded-xl flex gap-6"
-                                >
-                                    <div className="w-24 h-32 flex-shrink-0 bg-slate-700 rounded-lg overflow-hidden">
-                                        {item.image ? (
-                                            <img
-                                                src={item.image}
-                                                alt={item.title}
-                                                className="w-full h-full object-cover"
-                                            />
-                                        ) : (
-                                            <div className="flex items-center justify-center h-full">
-                                                <BookOpen className="w-12 h-12 text-slate-600" />
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="flex-1 flex flex-col justify-between">
-                                        <div>
-                                            <h3 className="font-semibold text-white text-lg mb-1">
-                                                {item.title}
-                                            </h3>
-                                            {item.author && (
-                                                <p className="text-sm text-slate-400 mb-3">
-                                                    by {item.author}
-                                                </p>
-                                            )}
-                                            <p className="text-xl font-bold text-white mb-3">
-                                                Rs.{item.price.toFixed(2)}
-                                            </p>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="flex items-center bg-slate-700 rounded-lg">
-                                                <button
-                                                    onClick={() =>
-                                                        handleQuantityChange(
-                                                            item.productId,
-                                                            item.quantity - 1
-                                                        )
-                                                    }
-                                                    className="p-2 hover:bg-slate-600 rounded-l-lg transition"
-                                                >
-                                                    <Minus className="w-4 h-4 text-slate-300" />
-                                                </button>
-                                                <span className="px-4 py-2 text-white font-semibold min-w-[3rem] text-center">
-                                                    {item.quantity}
-                                                </span>
-                                                <button
-                                                    onClick={() =>
-                                                        handleQuantityChange(
-                                                            item.productId,
-                                                            item.quantity + 1
-                                                        )
-                                                    }
-                                                    className="p-2 hover:bg-slate-600 rounded-r-lg transition"
-                                                >
-                                                    <Plus className="w-4 h-4 text-slate-300" />
-                                                </button>
-                                            </div>
-                                            <button
-                                                onClick={() =>
-                                                    handleRemove(item.productId)
-                                                }
-                                                className="text-red-400 hover:text-red-300 transition flex items-center gap-1"
-                                            >
-                                                <Trash2 className="w-4 h-4" />
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="bg-slate-800 border border-slate-700 p-6 rounded-xl h-fit sticky top-20">
-                            <h2 className="text-xl font-bold text-white mb-6">
-                                Shipping Information
-                            </h2>
-                            <div className="space-y-4 mb-6">
-                                <input
-                                    name="name"
-                                    value={formData.name}
-                                    onChange={handleInputChange}
-                                    placeholder="Full Name"
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400"
-                                />
-                                <input
-                                    name="address"
-                                    value={formData.address}
-                                    onChange={handleInputChange}
-                                    placeholder="Street Address"
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400"
-                                />
-                                <input
-                                    type="tel"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleInputChange}
-                                    placeholder="Phone Number (e.g., 03123456789)"
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400"
-                                    maxLength={11}
-                                />
-                                <input
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleInputChange}
-                                    placeholder="Email Address"
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400"
-                                />
-
-                                <select
-                                    name="state"
-                                    value={formData.state}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white"
-                                >
-                                    <option value="">Select Province</option>
-                                    <option value="Sindh">Sindh</option>
-                                    <option value="Punjab">Punjab</option>
-                                    <option value="Khyber Pakhtunkhwa">
-                                        Khyber Pakhtunkhwa
-                                    </option>
-                                    <option value="Balochistan">
-                                        Balochistan
-                                    </option>
-                                    <option value="Gilgit-Baltistan">
-                                        Gilgit-Baltistan
-                                    </option>
-                                    <option value="Azad Kashmir">
-                                        Azad Kashmir
-                                    </option>
-                                    <option value="Islamabad Capital Territory">
-                                        Islamabad Capital Territory
-                                    </option>
-                                </select>
-                                <select
-                                    name="city"
-                                    value={formData.city}
-                                    onChange={handleInputChange}
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white disabled:opacity-50"
-                                    disabled={!formData.state}
-                                >
-                                    <option value="">Select City</option>
-                                    {availableCities.map((city) => (
-                                        <option key={city} value={city}>
-                                            {city}
-                                        </option>
-                                    ))}
-                                </select>
-                                <input
-                                    name="country"
-                                    value={formData.country}
-                                    onChange={handleInputChange}
-                                    placeholder="Country"
-                                    className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400"
-                                />
-                            </div>
-
-                            <h2 className="text-xl font-bold text-white mb-6">
-                                Payment Method
-                            </h2>
-                            <select
-                                name="paymentMethod"
-                                value={formData.paymentMethod}
-                                onChange={handleInputChange}
-                                className="w-full px-4 py-3 bg-slate-700 border border-slate-600 rounded-lg text-white mb-6"
-                            >
-                                {/* <option value="credit_card">Credit Card</option> */}
-                                {/* <option value="paypal">PayPal</option> */}
-                                <option value="cash_on_delivery">
-                                    Cash on Delivery
-                                </option>
-                            </select>
-
-                            <div className="space-y-3 mb-6 pb-6 border-b border-slate-700">
-                                <div className="flex justify-between text-slate-300">
-                                    <span>Subtotal</span>
-                                    <span>Rs.{grandTotal.toFixed(2)}</span>
-                                </div>
-                                <div className="flex justify-between text-slate-300">
-                                    <span>Shipping</span>
-                                    <span>Free</span>
-                                </div>
-                            </div>
-
-                            <div className="flex justify-between text-white text-lg font-bold mb-6">
-                                <span>Total</span>
-                                <span>Rs.{grandTotal.toFixed(2)}</span>
-                            </div>
-
-                            <button
-                                onClick={handlePlaceOrder}
-                                disabled={loading}
-                                className="w-full bg-gradient-to-r from-sky-500 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-sky-600 hover:to-blue-700 transition disabled:opacity-50"
-                            >
-                                {loading ? "Placing Order..." : "Place Order"}
-                            </button>
-
-                            <Link href="/cart">
-                                <button className="w-full mt-3 bg-slate-700 hover:bg-slate-600 text-white py-3 rounded-lg font-semibold transition flex items-center justify-center gap-2">
-                                    <ArrowLeft className="w-4 h-4" />
-                                    Back to Cart
-                                </button>
-                            </Link>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="text-center py-20">
-                        <ShoppingCart className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-                        <p className="text-slate-400 text-xl mb-6">
-                            Your cart is empty
-                        </p>
-                        <Link href="/products">
-                            <button className="bg-gradient-to-r from-sky-500 to-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:from-sky-600 hover:to-blue-700 transition">
-                                Start Shopping
-                            </button>
-                        </Link>
-                    </div>
-                )}
-            </div>
+      {/* Page Header */}
+      <div className="relative z-10 border-b border-amber-900/20">
+        <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-1">
+            Order
+          </p>
+          <div className="flex items-center gap-3">
+            <ShoppingCart className="w-7 h-7 text-amber-400" />
+            <h1 className="text-4xl font-black text-white">Checkout</h1>
+          </div>
+          <p className="text-zinc-600 mt-2 text-sm">
+            Review and complete your order
+          </p>
         </div>
-    );
+      </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {cart.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Order Items */}
+            <div className="lg:col-span-2 space-y-4">
+              <h2 className="text-xl font-black text-amber-100 mb-2">
+                Order Items
+              </h2>
+              {cart.map((item) => (
+                <div
+                  key={item.productId}
+                  className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/20 rounded-2xl p-5 flex gap-5 ring-1 ring-inset ring-white/[0.03] hover:border-amber-800/30 transition-all duration-300"
+                >
+                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.02] to-transparent rounded-t-2xl pointer-events-none" />
+                  <div className="w-20 h-28 flex-shrink-0 bg-zinc-800 rounded-xl overflow-hidden border border-amber-900/15">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex items-center justify-center h-full">
+                        <BookOpen className="w-8 h-8 text-zinc-700" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 flex flex-col justify-between relative z-10">
+                    <div>
+                      <h3 className="font-bold text-amber-100 text-base mb-0.5 group-hover:text-amber-300 transition">
+                        {item.title}
+                      </h3>
+                      {item.author && (
+                        <p className="text-xs text-zinc-600 mb-3">
+                          by {item.author}
+                        </p>
+                      )}
+                      <p className="text-xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+                        Rs.{item.price.toFixed(2)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-3 mt-3">
+                      <div className="flex items-center bg-black/40 border border-amber-900/20 rounded-xl overflow-hidden">
+                        <button
+                          onClick={() =>
+                            handleQuantityChange(
+                              item.productId,
+                              item.quantity - 1,
+                            )
+                          }
+                          className="p-2 hover:bg-amber-400/10 transition text-amber-100/60 hover:text-amber-300"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="px-4 py-1.5 text-white font-bold min-w-[2.5rem] text-center text-sm">
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() =>
+                            handleQuantityChange(
+                              item.productId,
+                              item.quantity + 1,
+                            )
+                          }
+                          className="p-2 hover:bg-amber-400/10 transition text-amber-100/60 hover:text-amber-300"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                      <button
+                        onClick={() => handleRemove(item.productId)}
+                        className="p-2 rounded-xl text-red-700/60 hover:text-red-400 hover:bg-red-900/20 transition"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Shipping + Summary */}
+            <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl p-6 h-fit sticky top-20 ring-1 ring-inset ring-white/[0.03]">
+              <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.03] to-transparent rounded-t-2xl pointer-events-none" />
+              <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
+              <div className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-amber-500/20 rounded-tl-2xl" />
+              <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-red-800/20 rounded-br-2xl" />
+
+              <h2 className="text-lg font-black text-amber-100 mb-5 relative z-10">
+                Shipping Information
+              </h2>
+              <div className="space-y-3 mb-6 relative z-10">
+                <input
+                  name="name"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  placeholder="Full Name"
+                  className={inputClass}
+                />
+                <input
+                  name="address"
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  placeholder="Street Address"
+                  className={inputClass}
+                />
+                <input
+                  type="tel"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  placeholder="Phone (e.g., 03123456789)"
+                  maxLength={11}
+                  className={inputClass}
+                />
+                <input
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  placeholder="Email Address"
+                  className={inputClass}
+                />
+                <select
+                  name="state"
+                  value={formData.state}
+                  onChange={handleInputChange}
+                  className={inputClass}
+                >
+                  <option value="">Select Province</option>
+                  {Object.keys(provinceCities).map((p) => (
+                    <option key={p} value={p}>
+                      {p}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  name="city"
+                  value={formData.city}
+                  onChange={handleInputChange}
+                  disabled={!formData.state}
+                  className={`${inputClass} disabled:opacity-40`}
+                >
+                  <option value="">Select City</option>
+                  {availableCities.map((city) => (
+                    <option key={city} value={city}>
+                      {city}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  name="country"
+                  value={formData.country}
+                  onChange={handleInputChange}
+                  placeholder="Country"
+                  className={inputClass}
+                />
+              </div>
+
+              <h2 className="text-lg font-black text-amber-100 mb-3 relative z-10">
+                Payment Method
+              </h2>
+              <select
+                name="paymentMethod"
+                value={formData.paymentMethod}
+                onChange={handleInputChange}
+                className={`${inputClass} mb-6`}
+              >
+                <option value="cash_on_delivery">Cash on Delivery</option>
+              </select>
+
+              <div className="space-y-2 mb-5 pb-5 border-b border-amber-900/20 relative z-10">
+                <div className="flex justify-between text-sm text-zinc-500">
+                  <span>Subtotal</span>
+                  <span className="text-amber-100/70">
+                    Rs.{grandTotal.toFixed(2)}
+                  </span>
+                </div>
+                <div className="flex justify-between text-sm text-zinc-500">
+                  <span>Shipping</span>
+                  <span className="text-amber-400">Free</span>
+                </div>
+              </div>
+
+              <div className="flex justify-between font-black mb-5 relative z-10">
+                <span className="text-white">Total</span>
+                <span className="text-xl bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+                  Rs.{grandTotal.toFixed(2)}
+                </span>
+              </div>
+
+              <div className="space-y-3 relative z-10">
+                <button
+                  onClick={handlePlaceOrder}
+                  disabled={loading}
+                  className="group w-full relative bg-gradient-to-r from-red-800 to-amber-600 text-white py-3 rounded-xl font-bold hover:from-red-700 hover:to-amber-500 transition shadow-lg shadow-red-900/30 overflow-hidden disabled:opacity-50"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+                  <span className="relative z-10">
+                    {loading ? "Placing Order..." : "Place Order →"}
+                  </span>
+                </button>
+                <Link href="/cart">
+                  <button className="w-full mt-1 bg-black/30 hover:bg-amber-400/5 border border-amber-900/20 hover:border-amber-800/30 text-amber-100/50 hover:text-amber-300 py-3 rounded-xl font-semibold transition flex items-center justify-center gap-2 text-sm">
+                    <ArrowLeft className="w-4 h-4" />
+                    Back to Cart
+                  </button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="text-center py-28">
+            <div className="relative inline-block mb-6">
+              <div className="absolute inset-0 blur-2xl bg-amber-400/10 rounded-full" />
+              <ShoppingCart className="w-14 h-14 text-zinc-800 relative z-10" />
+            </div>
+            <p className="text-zinc-600 text-xl mb-8">Your cart is empty</p>
+            <Link href="/products">
+              <button className="group relative bg-gradient-to-r from-red-800 to-amber-600 text-white px-8 py-3 rounded-full font-bold hover:from-red-700 hover:to-amber-500 transition shadow-lg shadow-red-900/30 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+                <span className="relative z-10">Start Shopping</span>
+              </button>
+            </Link>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
