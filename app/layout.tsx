@@ -5,7 +5,7 @@ import { CartProvider } from "./context/cartContext";
 import { Toaster } from "react-hot-toast";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
-import ChatWidget from "./components/ChatWidget";
+// import ChatWidget from "./components/ChatWidget";
 
 const geistSans = Geist({
     variable: "--font-geist-sans",
@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-    title: "AxisBooks - Your Favorite Book Store",
+    title: "Redin - Your Favorite Book Store",
     description: "Discover your next favorite book",
 };
 
@@ -36,7 +36,7 @@ export default function RootLayout({
                     <Header />
                     <main className="min-h-screen">{children}</main>
                     <Footer />
-                    <ChatWidget />
+                    {/*<ChatWidget />*/}
                     <Toaster position="top-right" />
                 </CartProvider>
             </body>

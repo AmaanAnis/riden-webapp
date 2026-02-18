@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import axios from "axios";
+import redin from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/app/context/cartContext";
 
@@ -29,7 +29,6 @@ export default function ProductDetailPage() {
   const router = useRouter();
   const { addToCart } = useCart();
   const productId = params.id as string;
-
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
@@ -43,17 +42,13 @@ export default function ProductDetailPage() {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const response = await axios(`/api/products`);
-      const products = response.data.products || [];
-      const found = products.find((p: Product) => p._id === productId);
-
-      if (found) {
-        setProduct(found);
-      } else {
-        toast.error("Product not found");
-      }
-    } catch (error) {
-      console.error("Error fetching product:", error);
+      const response = await redin("/api/products");
+      const found = (response.data.products || []).find(
+        (p: Product) => p._id === productId,
+      );
+      if (found) setProduct(found);
+      else toast.error("Product not found");
+    } catch {
       toast.error("Failed to load product");
     } finally {
       setLoading(false);
@@ -62,52 +57,41 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!product) return;
-
     try {
       await addToCart({
         productId: product._id,
         title: product.title,
         price: product.price,
-        quantity: quantity,
+        quantity,
         image: product.image,
         author: product.author,
       });
-
       setIsAdded(true);
       toast.success(
         `Added ${quantity} ${quantity === 1 ? "book" : "books"} to cart!`,
       );
       setTimeout(() => setIsAdded(false), 2000);
-    } catch (error) {
-      console.error("Error adding to cart:", error);
+    } catch {
       toast.error("Failed to add to cart");
     }
   };
 
   const handleBuyNow = async () => {
     if (!product) return;
-
     try {
       await addToCart({
         productId: product._id,
         title: product.title,
         price: product.price,
-        quantity: quantity,
+        quantity,
         image: product.image,
         author: product.author,
       });
-
       toast.success("Proceeding to checkout...");
       router.push("/checkout");
-    } catch (error) {
-      console.error("Error:", error);
+    } catch {
       toast.error("Failed to proceed");
     }
-  };
-
-  const handleToggleFavorite = () => {
-    setIsFavorite(!isFavorite);
-    toast.success(isFavorite ? "Removed from favorites" : "Added to favorites");
   };
 
   const categoryName =
@@ -116,168 +100,201 @@ export default function ProductDetailPage() {
       : product?.category?.name;
 
   return (
-    <div className="min-h-screen bg-slate-900">
+    <div className="min-h-screen bg-black">
+      {/* Ambient blobs */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 right-1/4 w-[500px] h-64 bg-red-950/15 rounded-full blur-3xl" />
+        <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-amber-800/5 rounded-full blur-3xl" />
+      </div>
+
       {/* Breadcrumb */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
         <Link
           href="/products"
-          className="flex items-center gap-2 text-slate-400 hover:text-sky-400 transition"
+          className="flex items-center gap-1.5 text-zinc-600 hover:text-amber-400 transition text-sm"
         >
           <ChevronLeft className="w-4 h-4" />
           Back to Products
         </Link>
       </div>
 
-      {/* Loading State */}
       {loading && (
-        <div className="text-center py-20">
-          <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-slate-700 border-t-sky-500 mb-4"></div>
-          <p className="text-slate-400 text-lg">Loading product...</p>
+        <div className="relative z-10 text-center py-20">
+          <div className="inline-block animate-spin rounded-full h-10 w-10 border-4 border-zinc-800 border-t-amber-500 mb-4" />
+          <p className="text-zinc-600 text-sm">Loading product...</p>
         </div>
       )}
 
-      {/* Product Details */}
       {product && !loading && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Product Image */}
-            <div className="flex items-center justify-center">
-              <div className="relative w-full aspect-[3/4] bg-slate-800 rounded-xl overflow-hidden">
-                {product.image ? (
-                  <img
-                    src={product.image}
-                    alt={product.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <BookOpen className="w-24 h-24 text-slate-600" />
-                  </div>
-                )}
-                <button
-                  onClick={handleToggleFavorite}
-                  className={`absolute top-4 right-4 p-3 rounded-full transition shadow-lg ${
-                    isFavorite
-                      ? "bg-red-500 text-white shadow-red-500/50"
-                      : "bg-slate-800 bg-opacity-80 backdrop-blur-sm text-slate-300 hover:bg-slate-700"
-                  }`}
-                >
-                  <Heart
-                    className={`w-6 h-6 ${isFavorite ? "fill-current" : ""}`}
-                  />
-                </button>
+        <section className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-14">
+            {/* Image */}
+            <div className="flex items-start justify-center">
+              <div className="relative w-full max-w-md">
+                {/* Ambient glow behind book */}
+                <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 to-amber-800/10 rounded-2xl blur-2xl scale-95" />
+                <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl overflow-hidden aspect-[3/4] ring-1 ring-inset ring-white/[0.04]">
+                  {/* Glass sheen */}
+                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.title}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <BookOpen className="w-24 h-24 text-zinc-800" />
+                    </div>
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                  <button
+                    onClick={() => {
+                      setIsFavorite(!isFavorite);
+                      toast.success(
+                        isFavorite
+                          ? "Removed from favorites"
+                          : "Added to favorites",
+                      );
+                    }}
+                    className={`absolute top-4 right-4 z-20 p-3 rounded-full transition shadow-lg backdrop-blur-md border ${
+                      isFavorite
+                        ? "bg-red-700/80 border-red-600/50 text-white shadow-red-700/40"
+                        : "bg-black/50 border-red-900/30 text-amber-400/80 hover:bg-red-900/40 hover:text-amber-400"
+                    }`}
+                  >
+                    <Heart
+                      className={`w-5 h-5 ${isFavorite ? "fill-current" : ""}`}
+                    />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Product Info */}
+            {/* Info */}
             <div className="flex flex-col">
-              <div className="mb-8">
-                <h1 className="text-4xl font-bold text-white mb-2">
+              {/* Title + author */}
+              <div className="mb-6">
+                <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-2">
+                  Book Details
+                </p>
+                <h1 className="text-4xl font-black text-white mb-3 leading-tight">
                   {product.title}
                 </h1>
                 {product.author && (
-                  <p className="text-xl text-slate-300 mb-4">
-                    By <span className="font-semibold">{product.author}</span>
+                  <p className="text-lg text-zinc-500">
+                    By{" "}
+                    <span className="text-amber-400/80 font-semibold">
+                      {product.author}
+                    </span>
                   </p>
                 )}
-
-                <div className="flex items-center gap-2 mb-6">
-                  <div className="flex items-center gap-1">
-                    <Star className="w-5 h-5 text-yellow-400 fill-current" />
-                    <span className="text-slate-300 font-semibold">4.5</span>
+                <div className="flex items-center gap-2 mt-4">
+                  <div className="flex gap-0.5">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={`w-4 h-4 ${i < 4 ? "text-amber-400 fill-current" : "text-zinc-700"}`}
+                      />
+                    ))}
                   </div>
-                  <span className="text-slate-400">(324 reviews)</span>
+                  <span className="text-amber-300/70 text-sm font-semibold">
+                    4.5
+                  </span>
+                  <span className="text-zinc-700 text-sm">(324 reviews)</span>
                 </div>
               </div>
 
               {/* Price */}
-              <div className="mb-8">
-                <p className="text-slate-400 text-sm mb-2">Price</p>
-                <p className="text-5xl font-bold text-white">
+              <div className="mb-6 pb-6 border-b border-amber-900/20">
+                <p className="text-xs text-zinc-600 mb-1 uppercase tracking-wider">
+                  Price
+                </p>
+                <p className="text-5xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
                   Rs.{product.price.toFixed(2)}
                 </p>
               </div>
 
               {/* Description */}
-              <div className="mb-8">
-                <p className="text-slate-400 text-sm mb-2 font-semibold">
+              <div className="mb-6">
+                <p className="text-xs font-bold text-zinc-600 mb-3 uppercase tracking-wider">
                   About this book
                 </p>
-                <p className="text-slate-300 leading-relaxed">
+                <p className="text-zinc-500 leading-relaxed text-sm">
                   {product.description}
                 </p>
               </div>
 
               {/* Category */}
-              <div className="mb-8">
-                <p className="text-slate-400 text-sm mb-2 font-semibold">
+              <div className="mb-6">
+                <p className="text-xs font-bold text-zinc-600 mb-2 uppercase tracking-wider">
                   Category
                 </p>
-                <Link href={`/categories`}>
-                  <span className="inline-block bg-slate-800 text-sky-400 px-4 py-2 rounded-lg hover:bg-slate-700 transition">
+                <Link href="/categories">
+                  <span className="inline-block bg-amber-400/8 border border-amber-500/20 text-amber-400/80 px-4 py-1.5 rounded-full text-sm hover:bg-amber-400/15 hover:border-amber-500/30 transition">
                     {categoryName}
                   </span>
                 </Link>
               </div>
 
-              {/* Quantity Selector */}
+              {/* Quantity */}
               <div className="mb-8">
-                <p className="text-slate-400 text-sm mb-3 font-semibold">
+                <p className="text-xs font-bold text-zinc-600 mb-3 uppercase tracking-wider">
                   Quantity
                 </p>
-                <div className="flex items-center gap-4">
-                  <button
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition font-semibold"
-                  >
-                    −
-                  </button>
-                  <input
-                    type="number"
-                    value={quantity}
-                    onChange={(e) =>
-                      setQuantity(Math.max(1, parseInt(e.target.value) || 1))
-                    }
-                    className="w-20 bg-slate-800 border border-slate-700 text-white px-4 py-2 rounded-lg text-center focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    min="1"
-                  />
-                  <button
-                    onClick={() => setQuantity(quantity + 1)}
-                    className="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg transition font-semibold"
-                  >
-                    +
-                  </button>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center bg-zinc-900/60 border border-amber-900/20 rounded-xl overflow-hidden">
+                    <button
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="px-4 py-2 hover:bg-amber-400/10 text-amber-100/60 hover:text-amber-300 transition font-bold"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      value={quantity}
+                      onChange={(e) =>
+                        setQuantity(Math.max(1, parseInt(e.target.value) || 1))
+                      }
+                      className="w-16 bg-transparent text-white px-2 py-2 text-center focus:outline-none text-sm font-bold"
+                      min="1"
+                    />
+                    <button
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="px-4 py-2 hover:bg-amber-400/10 text-amber-100/60 hover:text-amber-300 transition font-bold"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
-              <div className="flex gap-4 mt-auto">
-                {/* Add to Cart */}
+              <div className="flex gap-3 mt-auto">
                 <button
                   onClick={handleAddToCart}
-                  className={`flex-1 py-3 rounded-lg font-semibold text-lg transition flex items-center justify-center gap-2 ${
+                  className={`flex-1 py-3.5 rounded-xl font-bold text-base transition flex items-center justify-center gap-2 relative overflow-hidden ${
                     isAdded
-                      ? "bg-green-600 text-white"
-                      : "bg-gradient-to-r from-sky-500 to-blue-600 text-white hover:from-sky-600 hover:to-blue-700 shadow-lg shadow-sky-500/30"
+                      ? "bg-green-800/60 border border-green-700/40 text-green-300"
+                      : "bg-gradient-to-r from-red-800 to-amber-600 text-white hover:from-red-700 hover:to-amber-500 shadow-lg shadow-red-900/30"
                   }`}
                 >
+                  {!isAdded && (
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+                  )}
                   {isAdded ? (
                     <>
-                      <Check className="w-5 h-5" />
-                      Added to Cart!
+                      <Check className="w-5 h-5" /> Added!
                     </>
                   ) : (
                     <>
-                      <ShoppingCart className="w-5 h-5" />
-                      Add to Cart
+                      <ShoppingCart className="w-5 h-5" /> Add to Cart
                     </>
                   )}
                 </button>
-
-                {/* Buy Now */}
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 py-3 rounded-lg font-semibold text-lg transition border-2 border-sky-500 text-sky-400 hover:bg-sky-500/10"
+                  className="flex-1 py-3.5 rounded-xl font-bold text-base transition border border-amber-700/30 text-amber-500/70 hover:bg-amber-400/5 hover:border-amber-600/40 hover:text-amber-400"
                 >
                   Buy Now
                 </button>
@@ -287,10 +304,9 @@ export default function ProductDetailPage() {
         </section>
       )}
 
-      {/* Not Found State */}
       {!product && !loading && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <p className="text-slate-400 text-lg">Product not found</p>
+        <div className="relative z-10 text-center py-20">
+          <p className="text-zinc-600">Product not found</p>
         </div>
       )}
     </div>

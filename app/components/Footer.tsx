@@ -1,139 +1,68 @@
 export default function Footer() {
+  return (
+    <footer className="relative bg-black border-t border-amber-900/20 overflow-hidden">
+      {/* Top holographic line */}
+      <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
+      {/* Ambient glow */}
+      <div className="absolute inset-0 bg-gradient-to-t from-red-950/10 via-transparent to-transparent pointer-events-none" />
 
-    return (
-        <footer className="bg-slate-800 border-t border-slate-700">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
-                    <div>
-                        <h4 className="font-semibold text-white mb-4">Shop</h4>
-                        <ul className="space-y-2 text-slate-400">
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    New Releases
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Bestsellers
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    On Sale
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-white mb-4">
-                            Genres
-                        </h4>
-                        <ul className="space-y-2 text-slate-400">
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Fiction
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Non-Fiction
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Young Adult
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-white mb-4">
-                            Support
-                        </h4>
-                        <ul className="space-y-2 text-slate-400">
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Contact Us
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Shipping Info
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Returns
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-semibold text-white mb-4">
-                            Connect
-                        </h4>
-                        <ul className="space-y-2 text-slate-400">
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Instagram
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Facebook
-                                </a>
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    className="hover:text-sky-400 transition"
-                                >
-                                    Twitter
-                                </a>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div className="pt-8 border-t border-slate-700 text-center text-slate-400">
-                    <p>
-                        &copy; {new Date().getFullYear()} axisbooks. All rights
-                        reserved.
-                    </p>
-                </div>
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Logo row */}
+        <div className="mb-10">
+          <h2 className="text-2xl font-black text-white">
+            Redin
+            <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
+              Books
+            </span>
+          </h2>
+          <p className="text-zinc-600 text-sm mt-1">Every page, a new world.</p>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+          {[
+            {
+              title: "Shop",
+              links: ["New Releases", "Bestsellers", "On Sale"],
+            },
+            {
+              title: "Genres",
+              links: ["Fiction", "Non-Fiction", "Young Adult"],
+            },
+            {
+              title: "Support",
+              links: ["Contact Us", "Shipping Info", "Returns"],
+            },
+            {
+              title: "Connect",
+              links: ["Instagram", "Facebook", "Twitter"],
+            },
+          ].map((col) => (
+            <div key={col.title}>
+              <h4 className="font-bold text-amber-100/80 mb-4 text-sm tracking-widest uppercase">
+                {col.title}
+              </h4>
+              <ul className="space-y-2">
+                {col.links.map((link) => (
+                  <li key={link}>
+                    <a
+                      href="#"
+                      className="text-zinc-600 hover:text-amber-400 transition text-sm"
+                    >
+                      {link}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-        </footer>
-    );
+          ))}
+        </div>
+
+        <div className="pt-8 border-t border-amber-900/20 text-center text-zinc-700 text-sm">
+          <p>
+            &copy; {new Date().getFullYear()} RedinBooks. All rights reserved.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
 }
