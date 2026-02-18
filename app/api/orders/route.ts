@@ -108,15 +108,24 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Compute order_number directly — avoids pre-save hook timing issues
+    const lastOrder = await Order.findOne({}, { order_number: 1 })
+      .sort({ order_number: -1 })
+      .lean();
+    const order_number: number =
+      lastOrder && (lastOrder as any).order_number
+        ? (lastOrder as any).order_number + 1
+        : 1000;
+
     const newOrder = new Order({
       user: userId,
       products,
       totalAmount: calculatedTotal,
       shippingAddress,
       paymentMethod,
+      order_number,
     });
 
-    // order_number is auto-set by the pre-save hook in orderModel
     const savedOrder = await newOrder.save();
 
     // Populate product titles for emails
@@ -125,10 +134,13 @@ export async function POST(request: NextRequest) {
       model: "products",
     });
 
-    // Build email data — includes the clean order_number
+    if (!populatedOrder) {
+      throw new Error("Failed to retrieve saved order for email");
+    }
+
     const emailData = {
       orderId: savedOrder._id.toString(),
-      orderNumber: savedOrder.order_number,
+      orderNumber: order_number,
       customerName: shippingAddress.name,
       customerEmail: shippingAddress.email,
       items: populatedOrder.products.map((p: any) => ({

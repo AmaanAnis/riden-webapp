@@ -1,6 +1,12 @@
 "use client";
 import { useState, useEffect } from "react";
-import { CheckCircle, ShoppingBag, ArrowLeft, BookOpen } from "lucide-react";
+import {
+  CheckCircle,
+  ShoppingBag,
+  ArrowLeft,
+  BookOpen,
+  Info,
+} from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import axios from "axios";
@@ -43,6 +49,7 @@ export default function OrderConfirmationPage() {
   const orderId = params.id as string;
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showRefInfo, setShowRefInfo] = useState(false);
 
   useEffect(() => {
     fetchOrder();
@@ -117,27 +124,63 @@ export default function OrderConfirmationPage() {
           </h1>
           <p className="text-amber-100/50 text-base mb-8 max-w-md mx-auto">
             Your order has been placed successfully. A confirmation email has
-            been sent to you.
+            been sent to you with your order details.
           </p>
 
-          {/* Order Number — the hero element */}
+          {/* Order Number card */}
           <div className="inline-block relative">
             <div className="absolute inset-0 blur-xl bg-amber-500/10 rounded-2xl" />
-            <div className="relative bg-zinc-900/80 backdrop-blur-sm border border-amber-800/40 rounded-2xl px-8 py-5 ring-1 ring-inset ring-white/[0.04] overflow-hidden">
+            <div className="relative bg-zinc-900/80 backdrop-blur-sm border border-amber-800/40 rounded-2xl px-10 py-6 ring-1 ring-inset ring-white/[0.04] overflow-hidden min-w-[260px]">
               <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
               <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-amber-500/30 rounded-tl-2xl" />
               <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-red-800/20 rounded-br-2xl" />
-              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-1">
-                Order Number
+
+              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-2">
+                Your Order Number
               </p>
-              <p className="text-5xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent leading-none">
+              <p className="text-6xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent leading-none mb-4">
                 #{order.order_number}
               </p>
-              <p className="text-zinc-700 text-xs font-mono mt-2 tracking-widest">
-                Ref: {order._id.slice(-8).toUpperCase()}
-              </p>
+
+              {/* Ref explanation */}
+              <div className="border-t border-amber-900/25 pt-3">
+                <div className="flex items-center justify-center gap-1.5 mb-1">
+                  <p className="text-zinc-600 text-xs font-mono tracking-widest">
+                    Internal Ref: {order._id.slice(-8).toUpperCase()}
+                  </p>
+                  <button
+                    onClick={() => setShowRefInfo(!showRefInfo)}
+                    className="text-zinc-700 hover:text-amber-600 transition"
+                    title="What is this?"
+                  >
+                    <Info className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                {showRefInfo && (
+                  <p className="text-zinc-600 text-xs max-w-xs mx-auto leading-relaxed mt-2 bg-black/30 rounded-lg px-3 py-2 border border-amber-900/15">
+                    Your{" "}
+                    <span className="text-amber-100/60 font-semibold">
+                      Order Number (#{order.order_number})
+                    </span>{" "}
+                    is what you share with us for any queries. The{" "}
+                    <span className="text-amber-100/60 font-semibold">
+                      Internal Ref
+                    </span>{" "}
+                    is our system's unique database ID — only needed if there's
+                    a technical issue.
+                  </p>
+                )}
+              </div>
             </div>
           </div>
+
+          <p className="text-zinc-700 text-xs mt-5">
+            Use your order number{" "}
+            <span className="text-amber-700 font-bold">
+              #{order.order_number}
+            </span>{" "}
+            when contacting us about this order.
+          </p>
         </div>
       </div>
 
@@ -213,17 +256,20 @@ export default function OrderConfirmationPage() {
             <div className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-amber-500/20 rounded-tl-2xl" />
             <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-red-800/20 rounded-br-2xl" />
 
-            {/* Order Number in sidebar too */}
-            <div className="relative z-10 bg-black/30 border border-amber-800/25 rounded-xl px-4 py-3 mb-5 text-center">
+            {/* Order number in sidebar */}
+            <div className="relative z-10 bg-black/30 border border-amber-800/25 rounded-xl px-4 py-4 mb-5 text-center">
               <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-1">
                 Order Number
               </p>
-              <p className="text-3xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+              <p className="text-4xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
                 #{order.order_number}
+              </p>
+              <p className="text-zinc-700 text-xs mt-2">
+                Quote this when contacting support
               </p>
             </div>
 
-            {/* Order Summary */}
+            {/* Summary */}
             <h2 className="text-base font-black text-amber-100 mb-4 relative z-10">
               Summary
             </h2>

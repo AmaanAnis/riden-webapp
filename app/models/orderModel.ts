@@ -56,20 +56,7 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-
-// Auto-increment order_number before each new save, starting at 1000
-orderSchema.pre("save", async function () {
-  if (this.isNew) {
-    const lastOrder = await (this.constructor as mongoose.Model<any>)
-      .findOne({}, { order_number: 1 })
-      .sort({ order_number: -1 })
-      .lean();
-    this.order_number = lastOrder?.order_number
-      ? (lastOrder.order_number as number) + 1
-      : 1000;
-  }
-});
-
-const Order = mongoose.models.orders || mongoose.model("orders", orderSchema);
-
+// Always delete and re-register — safe, only affects in-memory schema cache
+delete (mongoose.models as any)["orders"];
+const Order = mongoose.model("orders", orderSchema);
 export default Order;

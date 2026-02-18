@@ -40,7 +40,8 @@ export default function Home() {
   const [displayedProducts, setDisplayedProducts] = useState<Product[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false); // infinite scroll loader
+  const [initialLoading, setInitialLoading] = useState(true); // first fetch
   const [email, setEmail] = useState("");
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [scrollY, setScrollY] = useState(0);
@@ -85,6 +86,8 @@ export default function Home() {
       } catch (error) {
         console.error("Error fetching data:", error);
         toast.error("Failed to load data");
+      } finally {
+        setInitialLoading(false);
       }
     };
     fetchData();
@@ -143,9 +146,24 @@ export default function Home() {
     toast.success("Added to wishlist!");
   };
 
+  // Reusable book card skeleton
+  const BookSkeleton = () => (
+    <div className="relative bg-zinc-900/60 border border-red-900/20 rounded-2xl overflow-hidden animate-pulse">
+      <div className="aspect-[3/4] bg-zinc-800/80" />
+      <div className="p-4 space-y-3">
+        <div className="h-3 bg-zinc-800 rounded-full w-3/4" />
+        <div className="h-3 bg-zinc-800/60 rounded-full w-1/2" />
+        <div className="flex justify-between items-center pt-1">
+          <div className="h-4 bg-zinc-800 rounded-full w-1/3" />
+          <div className="h-8 w-8 bg-zinc-800 rounded-xl" />
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* ── Mouse-tracked amber/crimson radial glow ── */}
+      {/* Mouse-tracked radial glow */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{
@@ -157,7 +175,7 @@ export default function Home() {
         }}
       />
 
-      {/* ── Subtle paper-grain texture overlay ── */}
+      {/* Paper-grain texture */}
       <div
         className="fixed inset-0 pointer-events-none z-0 opacity-[0.03]"
         style={{
@@ -165,18 +183,13 @@ export default function Home() {
         }}
       />
 
-      {/* ══════════════════════════════════════════
-                HERO
-            ══════════════════════════════════════════ */}
+      {/* ══ HERO ══ */}
       <section className="relative z-10 pt-28 pb-24 px-6 overflow-hidden">
-        {/* Decorative book-spine side lines */}
         <div className="absolute left-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-amber-700/30 to-transparent" />
         <div className="absolute right-0 top-0 h-full w-px bg-gradient-to-b from-transparent via-red-900/30 to-transparent" />
-        {/* Top holographic line */}
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
 
         <div className="max-w-7xl mx-auto relative">
-          {/* Badge */}
           <div className="flex justify-center mb-8">
             <div className="inline-flex items-center gap-2 px-5 py-2 bg-amber-400/5 border border-amber-500/25 rounded-full backdrop-blur-sm relative">
               <BookOpen className="w-3.5 h-3.5 text-amber-400" />
@@ -187,7 +200,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Headline */}
           <h1 className="text-center text-6xl md:text-8xl font-black leading-[1.05] mb-6 animate-fadeIn">
             <span className="bg-gradient-to-br from-amber-100 via-amber-200 to-yellow-100 bg-clip-text text-transparent drop-shadow-sm">
               Every Page,
@@ -204,12 +216,10 @@ export default function Home() {
             with you long after the last chapter.
           </p>
 
-          {/* CTAs */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/products">
               <button className="group relative px-9 py-4 bg-gradient-to-r from-red-800 to-amber-600 rounded-full font-bold text-lg overflow-hidden shadow-lg shadow-red-900/40">
                 <div className="absolute inset-0 bg-gradient-to-r from-amber-400 via-red-500 to-amber-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <div className="absolute inset-0 group-hover:shadow-2xl group-hover:shadow-amber-400/30 transition-all duration-300 rounded-full" />
                 <span className="relative z-10 flex items-center gap-2">
                   Browse Books
                   <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -224,7 +234,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* ── Floating Stats ── */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto mt-24">
           {[
             { value: "50K+", label: "Books Available", gold: false },
@@ -241,20 +250,11 @@ export default function Home() {
               }`}
             >
               <div
-                className={`absolute inset-0 rounded-2xl bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
-                  stat.gold
-                    ? "from-amber-500/10 to-transparent"
-                    : "from-red-700/10 to-transparent"
-                }`}
+                className={`absolute inset-0 rounded-2xl bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${stat.gold ? "from-amber-500/10 to-transparent" : "from-red-700/10 to-transparent"}`}
               />
-              {/* Glass sheen */}
               <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.04] to-transparent rounded-t-2xl pointer-events-none" />
               <div
-                className={`text-3xl font-black bg-gradient-to-r bg-clip-text text-transparent ${
-                  stat.gold
-                    ? "from-amber-300 to-yellow-400"
-                    : "from-amber-400 to-red-400"
-                }`}
+                className={`text-3xl font-black bg-gradient-to-r bg-clip-text text-transparent ${stat.gold ? "from-amber-300 to-yellow-400" : "from-amber-400 to-red-400"}`}
               >
                 {stat.value}
               </div>
@@ -264,9 +264,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════
-                CATEGORIES
-            ══════════════════════════════════════════ */}
+      {/* ══ CATEGORIES ══ */}
       <section className="relative z-10 py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-10">
@@ -287,10 +285,16 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-            {loading ? (
-              <div className="col-span-full text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-amber-500" />
-              </div>
+            {initialLoading ? (
+              Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="relative p-8 rounded-2xl border border-amber-900/15 bg-zinc-900/40 animate-pulse flex flex-col items-center justify-center gap-4 h-36"
+                >
+                  <div className="w-12 h-12 bg-zinc-800 rounded-full" />
+                  <div className="h-3 bg-zinc-800 rounded-full w-2/3" />
+                </div>
+              ))
             ) : categories.length > 0 ? (
               categories.map((category, index) => {
                 const Icon = categoryIcons[index % categoryIcons.length];
@@ -306,15 +310,9 @@ export default function Home() {
                         transform: `translateY(${Math.sin((scrollY + index * 80) * 0.003) * 6}px)`,
                       }}
                     >
-                      {/* Glass sheen */}
                       <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.04] to-transparent rounded-t-2xl pointer-events-none" />
-                      {/* Hover glow */}
                       <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-red-800/0 group-hover:from-amber-500/8 group-hover:to-red-800/10 transition-all duration-500 rounded-2xl" />
-                      {/* Holographic bottom line */}
                       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      {/* Accent corner */}
-                      <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-bl from-amber-400/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-bl-full" />
-
                       <div className="relative z-10 bg-amber-400/8 border border-amber-400/15 p-4 rounded-full mb-4 group-hover:bg-amber-400/15 group-hover:border-amber-400/30 transition-all duration-300 group-hover:scale-110">
                         <Icon className="w-7 h-7 text-amber-400" />
                       </div>
@@ -334,9 +332,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════
-                LATEST ARRIVALS
-            ══════════════════════════════════════════ */}
+      {/* ══ LATEST ARRIVALS ══ */}
       <section className="relative z-10 py-20 px-6">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-10">
@@ -352,78 +348,76 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featuredBooks.map((book, index) => (
-              <Link key={book._id} href={`/products/${book._id}`}>
-                <div
-                  className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/25 rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-500 ring-1 ring-inset ring-white/[0.04] shadow-xl shadow-black/60"
-                  style={{
-                    transform: `translateY(${Math.sin((scrollY + index * 120) * 0.002) * 8}px)`,
-                  }}
-                >
-                  {/* Glass sheen */}
-                  <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
-                  {/* Hover glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-red-900/0 group-hover:from-amber-500/6 group-hover:to-red-900/10 transition-all duration-500 z-10" />
-                  {/* Holographic bottom line */}
-                  <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
-                  {/* Ambient blur glow */}
-                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500 to-red-700 opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500 z-0" />
-
-                  <div className="relative overflow-hidden aspect-[3/4]">
-                    <img
-                      src={
-                        book.image ||
-                        "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=700&fit=crop"
-                      }
-                      alt={book.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                    <button
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleFavorite();
+            {initialLoading
+              ? Array.from({ length: 4 }).map((_, i) => (
+                  <BookSkeleton key={i} />
+                ))
+              : featuredBooks.map((book, index) => (
+                  <Link key={book._id} href={`/products/${book._id}`}>
+                    <div
+                      className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/25 rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-500 ring-1 ring-inset ring-white/[0.04] shadow-xl shadow-black/60"
+                      style={{
+                        transform: `translateY(${Math.sin((scrollY + index * 120) * 0.002) * 8}px)`,
                       }}
-                      className="absolute top-3 right-3 z-20 bg-black/50 backdrop-blur-md border border-red-800/30 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-red-900/50 hover:scale-110"
                     >
-                      <Heart className="w-4 h-4 text-amber-400" />
-                    </button>
-                  </div>
+                      <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
+                      <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-red-900/0 group-hover:from-amber-500/6 group-hover:to-red-900/10 transition-all duration-500 z-10" />
+                      <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
+                      <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500 to-red-700 opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500 z-0" />
 
-                  <div className="relative z-10 p-4">
-                    <h4 className="font-bold text-amber-100 mb-1 group-hover:text-amber-300 transition-colors line-clamp-2 text-sm leading-snug">
-                      {book.title}
-                    </h4>
-                    <p className="text-xs text-zinc-500 mb-4">
-                      {book.author || "Unknown Author"}
-                    </p>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-black text-white">
-                        Rs. {book.price.toFixed(2)}
-                      </span>
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleAddToCart(book);
-                        }}
-                        className="bg-gradient-to-r from-red-800 to-amber-600 text-white p-2 rounded-xl hover:from-red-700 hover:to-amber-500 transition-all duration-300 shadow-lg shadow-red-900/30 hover:scale-110"
-                      >
-                        <ShoppingCart className="w-4 h-4" />
-                      </button>
+                      <div className="relative overflow-hidden aspect-[3/4]">
+                        <img
+                          src={
+                            book.image ||
+                            "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=700&fit=crop"
+                          }
+                          alt={book.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleFavorite();
+                          }}
+                          className="absolute top-3 right-3 z-20 bg-black/50 backdrop-blur-md border border-red-800/30 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-red-900/50 hover:scale-110"
+                        >
+                          <Heart className="w-4 h-4 text-amber-400" />
+                        </button>
+                      </div>
+
+                      <div className="relative z-10 p-4">
+                        <h4 className="font-bold text-amber-100 mb-1 group-hover:text-amber-300 transition-colors line-clamp-2 text-sm leading-snug">
+                          {book.title}
+                        </h4>
+                        <p className="text-xs text-zinc-500 mb-4">
+                          {book.author || "Unknown Author"}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-black text-white">
+                            Rs. {book.price.toFixed(2)}
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleAddToCart(book);
+                            }}
+                            className="bg-gradient-to-r from-red-800 to-amber-600 text-white p-2 rounded-xl hover:from-red-700 hover:to-amber-500 transition-all duration-300 shadow-lg shadow-red-900/30 hover:scale-110"
+                          >
+                            <ShoppingCart className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
+                  </Link>
+                ))}
           </div>
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════
-                ALL BOOKS — INFINITE SCROLL
-            ══════════════════════════════════════════ */}
+      {/* ══ ALL BOOKS — INFINITE SCROLL ══ */}
       <section className="relative z-10 py-20 px-6 border-t border-red-950/40">
         <div className="max-w-7xl mx-auto">
           <div className="flex items-center justify-between mb-10">
@@ -442,69 +436,74 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {displayedProducts.map((book, index) => {
-              const isLast = index === displayedProducts.length - 1;
-              return (
-                <Link key={book._id} href={`/products/${book._id}`}>
-                  <div
-                    ref={isLast ? lastProductRef : null}
-                    className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/25 rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-500 ring-1 ring-inset ring-white/[0.04] shadow-xl shadow-black/60"
-                  >
-                    <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
-                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500 to-red-700 opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500" />
-                    <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
-
-                    <div className="relative overflow-hidden aspect-[3/4]">
-                      <img
-                        src={
-                          book.image ||
-                          "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=700&fit=crop"
-                        }
-                        alt={book.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          handleFavorite();
-                        }}
-                        className="absolute top-3 right-3 z-20 bg-black/50 backdrop-blur-md border border-red-800/30 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-red-900/50 hover:scale-110"
+            {initialLoading
+              ? Array.from({ length: 8 }).map((_, i) => (
+                  <BookSkeleton key={i} />
+                ))
+              : displayedProducts.map((book, index) => {
+                  const isLast = index === displayedProducts.length - 1;
+                  return (
+                    <Link key={book._id} href={`/products/${book._id}`}>
+                      <div
+                        ref={isLast ? lastProductRef : null}
+                        className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/25 rounded-2xl overflow-hidden hover:border-amber-500/50 transition-all duration-500 ring-1 ring-inset ring-white/[0.04] shadow-xl shadow-black/60"
                       >
-                        <Heart className="w-4 h-4 text-amber-400" />
-                      </button>
-                    </div>
+                        <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
+                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500 to-red-700 opacity-0 group-hover:opacity-10 blur-xl transition-opacity duration-500" />
+                        <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-20" />
 
-                    <div className="relative z-10 p-4">
-                      <h4 className="font-bold text-amber-100 mb-1 group-hover:text-amber-300 transition-colors line-clamp-2 text-sm leading-snug">
-                        {book.title}
-                      </h4>
-                      <p className="text-xs text-zinc-500 mb-4">
-                        {book.author || "Unknown Author"}
-                      </p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-black text-white">
-                          Rs. {book.price.toFixed(2)}
-                        </span>
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleAddToCart(book);
-                          }}
-                          className="bg-gradient-to-r from-red-800 to-amber-600 text-white p-2 rounded-xl hover:from-red-700 hover:to-amber-500 transition-all duration-300 shadow-lg shadow-red-900/30 hover:scale-110"
-                        >
-                          <ShoppingCart className="w-4 h-4" />
-                        </button>
+                        <div className="relative overflow-hidden aspect-[3/4]">
+                          <img
+                            src={
+                              book.image ||
+                              "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=700&fit=crop"
+                            }
+                            alt={book.title}
+                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleFavorite();
+                            }}
+                            className="absolute top-3 right-3 z-20 bg-black/50 backdrop-blur-md border border-red-800/30 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:bg-red-900/50 hover:scale-110"
+                          >
+                            <Heart className="w-4 h-4 text-amber-400" />
+                          </button>
+                        </div>
+
+                        <div className="relative z-10 p-4">
+                          <h4 className="font-bold text-amber-100 mb-1 group-hover:text-amber-300 transition-colors line-clamp-2 text-sm leading-snug">
+                            {book.title}
+                          </h4>
+                          <p className="text-xs text-zinc-500 mb-4">
+                            {book.author || "Unknown Author"}
+                          </p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-black text-white">
+                              Rs. {book.price.toFixed(2)}
+                            </span>
+                            <button
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                handleAddToCart(book);
+                              }}
+                              className="bg-gradient-to-r from-red-800 to-amber-600 text-white p-2 rounded-xl hover:from-red-700 hover:to-amber-500 transition-all duration-300 shadow-lg shadow-red-900/30 hover:scale-110"
+                            >
+                              <ShoppingCart className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+                    </Link>
+                  );
+                })}
           </div>
 
+          {/* Infinite scroll spinner */}
           {loading && (
             <div className="flex justify-center py-10">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-zinc-800 border-t-amber-500" />
@@ -520,13 +519,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════
-                STATS BANNER
-            ══════════════════════════════════════════ */}
+      {/* ══ STATS BANNER ══ */}
       <section className="relative z-10 border-y border-red-950/30">
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
         <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-600/30 to-transparent" />
-
         <div className="max-w-7xl mx-auto px-6 py-14 bg-gradient-to-r from-black via-red-950/20 to-black backdrop-blur-md">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
@@ -546,30 +542,20 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════════════
-                NEWSLETTER
-            ══════════════════════════════════════════ */}
+      {/* ══ NEWSLETTER ══ */}
       <section className="relative z-10 py-24 px-6">
         <div className="max-w-4xl mx-auto">
           <div className="relative p-12 bg-gradient-to-br from-red-950/30 via-black/60 to-zinc-900/40 border border-amber-800/20 rounded-3xl backdrop-blur-xl overflow-hidden">
             <div className="absolute inset-0 bg-gradient-to-r from-red-900/10 via-transparent to-amber-900/10 animate-pulse rounded-3xl" />
-
-            {/* Holographic frame lines */}
             <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
             <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-600/40 to-transparent" />
-
-            {/* Corner accents */}
             <div className="absolute top-0 left-0 w-16 h-16 border-t-2 border-l-2 border-amber-500/20 rounded-tl-3xl" />
             <div className="absolute bottom-0 right-0 w-16 h-16 border-b-2 border-r-2 border-red-700/20 rounded-br-3xl" />
-
-            {/* Pulsing gold/red dots */}
             <div className="absolute top-4 right-5 w-2 h-2 bg-amber-400 rounded-full animate-pulse shadow-lg shadow-amber-400/50" />
             <div
               className="absolute bottom-4 left-5 w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-lg shadow-red-500/50"
               style={{ animationDelay: "1s" }}
             />
-
-            {/* Glass sheen */}
             <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.03] to-transparent rounded-t-3xl pointer-events-none" />
 
             <div className="relative z-10 text-center space-y-6">
@@ -579,7 +565,6 @@ export default function Home() {
                   Book Club
                 </span>
               </div>
-
               <h2 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-amber-200 via-white to-amber-200 bg-clip-text text-transparent">
                 Join Our Book Club
               </h2>
@@ -587,7 +572,6 @@ export default function Home() {
                 Personalized picks, exclusive early-access deals, and stories
                 chosen <span className="text-amber-400">just for you</span>.
               </p>
-
               <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-2">
                 <input
                   type="email"
