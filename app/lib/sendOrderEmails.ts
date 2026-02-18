@@ -10,6 +10,7 @@ const transporter = nodemailer.createTransport({
 
 interface OrderEmailData {
   orderId: string;
+  orderNumber: number;
   customerName: string;
   customerEmail: string;
   items: { title: string; quantity: number; totalPrice: number }[];
@@ -37,16 +38,16 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     )
     .join("");
 
-  // Replace resend.emails.send(...) with:
   await transporter.sendMail({
     from: `"Redin Books" <${process.env.GMAIL_USER}>`,
     to: data.customerEmail,
-    subject: `Order Confirmed #${data.orderId.slice(-8).toUpperCase()}`,
+    subject: `Order Confirmed — #${data.orderNumber} | Redin Books`,
     html: `
         <!DOCTYPE html>
         <html>
         <body style="margin:0;padding:0;background:#09090b;font-family:'Segoe UI',sans-serif;">
             <div style="max-width:560px;margin:40px auto;background:#18181b;border:1px solid #3b1a08;border-radius:16px;overflow:hidden;">
+
                 <!-- Header -->
                 <div style="background:linear-gradient(135deg,#7f1d1d,#92400e);padding:32px 32px 24px;">
                     <h1 style="margin:0;color:#fde68a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">Redin Books</h1>
@@ -58,8 +59,15 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                     <p style="color:#d4a76a;font-size:15px;margin:0 0 6px;">Hi <strong style="color:#fde68a;">${data.customerName}</strong>,</p>
                     <p style="color:#71717a;font-size:14px;margin:0 0 24px;">Your order has been placed successfully. We'll notify you when it ships!</p>
 
+                    <!-- Order Number Banner -->
+                    <div style="background:linear-gradient(135deg,#1c0a00,#0f0a00);border:1px solid #78350f;border-radius:10px;padding:14px 20px;margin-bottom:20px;text-align:center;">
+                        <p style="color:#a16207;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 4px;">Your Order Number</p>
+                        <p style="color:#fbbf24;font-size:36px;font-weight:900;margin:0;letter-spacing:-1px;">#${data.orderNumber}</p>
+                        <p style="color:#52525b;font-size:10px;margin:6px 0 0;font-family:monospace;">Ref: ${data.orderId.slice(-8).toUpperCase()}</p>
+                    </div>
+
+                    <!-- Items Table -->
                     <div style="background:#09090b;border:1px solid #3b1a08;border-radius:10px;padding:16px 16px 8px;margin-bottom:24px;">
-                        <p style="color:#a16207;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 12px;">Order #${data.orderId.slice(-8).toUpperCase()}</p>
                         <table style="width:100%;border-collapse:collapse;">
                             <thead>
                                 <tr>
@@ -70,20 +78,22 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                             </thead>
                             <tbody>${itemRows}</tbody>
                         </table>
-                        <div style="border-top:1px solid #3b1a08;margin-top:12px;padding-top:12px;display:flex;justify-content:space-between;">
-                            <span style="color:#71717a;font-size:13px;">Shipping</span>
-                            <span style="color:#f59e0b;font-size:13px;font-weight:700;">Free</span>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;margin-top:8px;">
-                            <span style="color:#fde68a;font-size:15px;font-weight:900;">Total</span>
-                            <span style="color:#fbbf24;font-size:18px;font-weight:900;">Rs.${data.totalAmount.toFixed(2)}</span>
+                        <div style="border-top:1px solid #3b1a08;margin-top:12px;padding-top:12px;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+                                <span style="color:#71717a;font-size:13px;">Shipping</span>
+                                <span style="color:#f59e0b;font-size:13px;font-weight:700;">Free</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;">
+                                <span style="color:#fde68a;font-size:15px;font-weight:900;">Total</span>
+                                <span style="color:#fbbf24;font-size:18px;font-weight:900;">Rs.${data.totalAmount.toFixed(2)}</span>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Shipping Address -->
                     <div style="background:#09090b;border:1px solid #3b1a08;border-radius:10px;padding:16px;margin-bottom:24px;">
                         <p style="color:#a16207;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px;">Shipping To</p>
-                        <p style="color:#d4a76a;margin:0;font-size:14px;line-height:1.7;">
+                        <p style="color:#d4a76a;margin:0;font-size:14px;line-height:1.8;">
                             ${data.shippingAddress.address}<br/>
                             ${data.shippingAddress.city}, ${data.shippingAddress.state}<br/>
                             ${data.shippingAddress.country}<br/>
@@ -108,33 +118,29 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 
 // ── Owner notification email ──
 export async function sendOwnerNotificationEmail(data: OrderEmailData) {
-  const itemList = data.items
-    .map(
-      (item) =>
-        `• ${item.title} × ${item.quantity} — Rs.${item.totalPrice.toFixed(2)}`,
-    )
-    .join("\n");
-
-  // Replace resend.emails.send(...) with:
   await transporter.sendMail({
-    from: `"Redin Books" <${process.env.GMAIL_USER}>`,
-    to: data.customerEmail,
-    subject: `Order Confirmed #${data.orderId.slice(-8).toUpperCase()}`,
+    from: `"Redin Orders" <${process.env.GMAIL_USER}>`,
+    to: process.env.OWNER_EMAIL!,
+    subject: `🛍️ New Order #${data.orderNumber} — Rs.${data.totalAmount.toFixed(2)}`,
     html: `
         <!DOCTYPE html>
         <html>
         <body style="margin:0;padding:0;background:#09090b;font-family:'Segoe UI',sans-serif;">
             <div style="max-width:560px;margin:40px auto;background:#18181b;border:1px solid #3b1a08;border-radius:16px;overflow:hidden;">
+
+                <!-- Header -->
                 <div style="background:linear-gradient(135deg,#7f1d1d,#92400e);padding:28px 32px;">
                     <p style="color:#fcd34d;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin:0 0 6px;">New Order Received</p>
-                    <h1 style="margin:0;color:#fde68a;font-size:28px;font-weight:900;">Rs.${data.totalAmount.toFixed(2)}</h1>
-                    <p style="color:#fbbf24;margin:4px 0 0;font-size:13px;">Order #${data.orderId.slice(-8).toUpperCase()}</p>
+                    <h1 style="margin:0;color:#fde68a;font-size:36px;font-weight:900;letter-spacing:-1px;">#${data.orderNumber}</h1>
+                    <p style="color:#fbbf24;margin:6px 0 0;font-size:22px;font-weight:700;">Rs.${data.totalAmount.toFixed(2)}</p>
+                    <p style="color:#a16207;margin:4px 0 0;font-size:11px;font-family:monospace;">Ref: ${data.orderId.slice(-8).toUpperCase()}</p>
                 </div>
 
+                <!-- Customer Details -->
                 <div style="padding:32px;">
                     <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
                         <tr>
-                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;width:40%;">Customer</td>
+                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;width:35%;">Customer</td>
                             <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#d4a76a;font-size:13px;font-weight:600;">${data.customerName}</td>
                         </tr>
                         <tr>
@@ -150,30 +156,31 @@ export async function sendOwnerNotificationEmail(data: OrderEmailData) {
                             <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#d4a76a;font-size:13px;">${data.shippingAddress.city}, ${data.shippingAddress.state}</td>
                         </tr>
                         <tr>
-                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;">Payment</td>
-                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#f59e0b;font-size:13px;font-weight:700;text-transform:capitalize;">${data.paymentMethod.replace(/_/g, " ")}</td>
+                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;">Address</td>
+                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#d4a76a;font-size:13px;">${data.shippingAddress.address}, ${data.shippingAddress.country}</td>
                         </tr>
                         <tr>
-                            <td style="padding:10px 0;color:#71717a;font-size:13px;">Address</td>
-                            <td style="padding:10px 0;color:#d4a76a;font-size:13px;">${data.shippingAddress.address}</td>
+                            <td style="padding:10px 0;color:#71717a;font-size:13px;">Payment</td>
+                            <td style="padding:10px 0;color:#f59e0b;font-size:13px;font-weight:700;text-transform:capitalize;">${data.paymentMethod.replace(/_/g, " ")}</td>
                         </tr>
                     </table>
 
+                    <!-- Items -->
                     <div style="background:#09090b;border:1px solid #3b1a08;border-radius:10px;padding:16px;">
                         <p style="color:#a16207;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 12px;">Items Ordered</p>
                         ${data.items
                           .map(
                             (item) => `
-                            <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1c1006;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1c1006;">
                                 <span style="color:#d4a76a;font-size:13px;">${item.title} <span style="color:#52525b;">×${item.quantity}</span></span>
-                                <span style="color:#f59e0b;font-size:13px;font-weight:700;">Rs.${item.totalPrice.toFixed(2)}</span>
+                                <span style="color:#f59e0b;font-size:13px;font-weight:700;white-space:nowrap;padding-left:12px;">Rs.${item.totalPrice.toFixed(2)}</span>
                             </div>
                         `,
                           )
                           .join("")}
-                        <div style="display:flex;justify-content:space-between;padding-top:12px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;">
                             <span style="color:#fde68a;font-weight:900;font-size:15px;">Total</span>
-                            <span style="color:#fbbf24;font-weight:900;font-size:18px;">Rs.${data.totalAmount.toFixed(2)}</span>
+                            <span style="color:#fbbf24;font-weight:900;font-size:20px;">Rs.${data.totalAmount.toFixed(2)}</span>
                         </div>
                     </div>
                 </div>

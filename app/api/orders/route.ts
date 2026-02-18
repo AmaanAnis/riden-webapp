@@ -10,65 +10,37 @@ import {
 
 connect();
 
-// GET all orders (for admin dashboard)
+// GET all orders (admin only)
 export async function GET(request: NextRequest) {
   try {
-    // Check if user is authenticated and is admin
     const token = request.cookies.get("token")?.value;
 
     if (!token) {
-      console.log("No token found");
       return NextResponse.json(
-        {
-          message: "Authentication required",
-          success: false,
-          orders: [],
-        },
+        { message: "Authentication required", success: false, orders: [] },
         { status: 200 },
       );
     }
 
-    let isAdmin = false;
     try {
       const decoded = jwt.verify(token, process.env.TOKEN_SECRET!) as any;
-      console.log("Decoded token:", decoded);
-      isAdmin = decoded.role === "admin";
-
-      if (!isAdmin) {
-        console.log("User is not admin, role:", decoded.role);
+      if (decoded.role !== "admin") {
         return NextResponse.json(
-          {
-            message: "Admin access required",
-            success: false,
-            orders: [],
-          },
+          { message: "Admin access required", success: false, orders: [] },
           { status: 200 },
         );
       }
     } catch (jwtError) {
-      console.error("JWT verification error:", jwtError);
       return NextResponse.json(
-        {
-          message: "Invalid authentication token",
-          success: false,
-          orders: [],
-        },
+        { message: "Invalid authentication token", success: false, orders: [] },
         { status: 200 },
       );
     }
 
-    console.log("Fetching orders from database...");
-
-    // Fetch all orders - using the same populate pattern as in the [id] route
     const orders = await Order.find()
-      .populate({
-        path: "products.product",
-        model: "products",
-      })
+      .populate({ path: "products.product", model: "products" })
       .sort({ createdAt: -1 })
       .lean();
-
-    console.log(`Successfully fetched ${orders.length} orders`);
 
     return NextResponse.json(
       {
@@ -80,11 +52,6 @@ export async function GET(request: NextRequest) {
     );
   } catch (error: any) {
     console.error("Get orders error:", error);
-    console.error("Error name:", error.name);
-    console.error("Error message:", error.message);
-    console.error("Error stack:", error.stack);
-
-    // Return empty array instead of error to prevent dashboard from breaking
     return NextResponse.json(
       {
         message: "Failed to fetch orders",
@@ -104,10 +71,7 @@ export async function POST(request: NextRequest) {
 
     if (!cartItems || cartItems.length === 0) {
       return NextResponse.json(
-        {
-          message: "Cart is empty",
-          success: false,
-        },
+        { message: "Cart is empty", success: false },
         { status: 400 },
       );
     }
@@ -115,14 +79,11 @@ export async function POST(request: NextRequest) {
     const products = await Promise.all(
       cartItems.map(async (item: any) => {
         const product = await Product.findById(item.productId);
-        if (!product) {
-          throw new Error(`Product not found: ${item.productId}`);
-        }
-        const itemTotal = product.price * item.quantity;
+        if (!product) throw new Error(`Product not found: ${item.productId}`);
         return {
           product: product._id,
           quantity: item.quantity,
-          totalPrice: itemTotal,
+          totalPrice: product.price * item.quantity,
           status: "pending",
         };
       }),
@@ -155,6 +116,7 @@ export async function POST(request: NextRequest) {
       paymentMethod,
     });
 
+    // order_number is auto-set by the pre-save hook in orderModel
     const savedOrder = await newOrder.save();
 
     // Populate product titles for emails
@@ -163,9 +125,10 @@ export async function POST(request: NextRequest) {
       model: "products",
     });
 
-    // Build email data
+    // Build email data — includes the clean order_number
     const emailData = {
       orderId: savedOrder._id.toString(),
+      orderNumber: savedOrder.order_number,
       customerName: shippingAddress.name,
       customerEmail: shippingAddress.email,
       items: populatedOrder.products.map((p: any) => ({
@@ -184,7 +147,7 @@ export async function POST(request: NextRequest) {
       paymentMethod,
     };
 
-    // Send both emails (don't await — fire and forget so order response isn't delayed)
+    // Fire-and-forget — don't delay the order response
     Promise.all([
       sendOrderConfirmationEmail(emailData),
       sendOwnerNotificationEmail(emailData),

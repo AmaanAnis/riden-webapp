@@ -21,6 +21,7 @@ interface OrderItem {
 
 interface Order {
   _id: string;
+  order_number: number;
   products: OrderItem[];
   totalAmount: number;
   shippingAddress: {
@@ -88,7 +89,7 @@ export default function OrderConfirmationPage() {
 
   return (
     <div className="min-h-screen bg-black">
-      {/* Ambient blob */}
+      {/* Ambient blobs */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-64 bg-red-950/15 rounded-full blur-3xl" />
         <div className="absolute top-1/3 left-1/4 w-[400px] h-48 bg-amber-950/10 rounded-full blur-3xl" />
@@ -99,8 +100,8 @@ export default function OrderConfirmationPage() {
         <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/40 to-transparent" />
         <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-red-600/20 to-transparent" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-          {/* Success icon with glow */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+          {/* Success icon */}
           <div className="relative inline-block mb-6">
             <div className="absolute inset-0 blur-2xl bg-green-400/20 rounded-full scale-150" />
             <div className="relative bg-green-500/10 border border-green-500/25 p-4 rounded-2xl">
@@ -111,16 +112,32 @@ export default function OrderConfirmationPage() {
           <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-3">
             Order Confirmed
           </p>
-          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-br from-amber-100 via-amber-200 to-yellow-100 bg-clip-text text-transparent mb-3">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-br from-amber-100 via-amber-200 to-yellow-100 bg-clip-text text-transparent mb-4">
             Thank You!
           </h1>
-          <p className="text-amber-100/50 text-lg mb-3 max-w-md mx-auto">
-            Your order has been placed successfully. We&apos;ll send you a
-            confirmation email shortly.
+          <p className="text-amber-100/50 text-base mb-8 max-w-md mx-auto">
+            Your order has been placed successfully. A confirmation email has
+            been sent to you.
           </p>
-          <p className="text-zinc-700 text-xs font-mono tracking-widest">
-            Order #{order._id.slice(-8).toUpperCase()}
-          </p>
+
+          {/* Order Number — the hero element */}
+          <div className="inline-block relative">
+            <div className="absolute inset-0 blur-xl bg-amber-500/10 rounded-2xl" />
+            <div className="relative bg-zinc-900/80 backdrop-blur-sm border border-amber-800/40 rounded-2xl px-8 py-5 ring-1 ring-inset ring-white/[0.04] overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent" />
+              <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-amber-500/30 rounded-tl-2xl" />
+              <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-red-800/20 rounded-br-2xl" />
+              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-1">
+                Order Number
+              </p>
+              <p className="text-5xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent leading-none">
+                #{order.order_number}
+              </p>
+              <p className="text-zinc-700 text-xs font-mono mt-2 tracking-widest">
+                Ref: {order._id.slice(-8).toUpperCase()}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -139,9 +156,7 @@ export default function OrderConfirmationPage() {
                   key={item.product._id}
                   className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/20 rounded-2xl p-5 flex gap-5 ring-1 ring-inset ring-white/[0.03] hover:border-amber-800/30 transition-all duration-300"
                 >
-                  {/* Glass sheen */}
                   <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.02] to-transparent rounded-t-2xl pointer-events-none" />
-                  {/* Bottom holographic line */}
                   <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
                   {/* Image */}
@@ -180,8 +195,6 @@ export default function OrderConfirmationPage() {
                         Rs.{item.totalPrice.toFixed(2)}
                       </p>
                     </div>
-
-                    {/* Status badge */}
                     <div className="mt-3">
                       <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-yellow-500/10 text-yellow-400 border border-yellow-500/20 capitalize">
                         {item.status}
@@ -195,16 +208,24 @@ export default function OrderConfirmationPage() {
 
           {/* Summary Panel */}
           <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl p-6 h-fit sticky top-20 ring-1 ring-inset ring-white/[0.03]">
-            {/* Glass sheen */}
             <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.03] to-transparent rounded-t-2xl pointer-events-none" />
             <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
-            {/* Corner accents */}
             <div className="absolute top-0 left-0 w-10 h-10 border-t-2 border-l-2 border-amber-500/20 rounded-tl-2xl" />
             <div className="absolute bottom-0 right-0 w-10 h-10 border-b-2 border-r-2 border-red-800/20 rounded-br-2xl" />
 
+            {/* Order Number in sidebar too */}
+            <div className="relative z-10 bg-black/30 border border-amber-800/25 rounded-xl px-4 py-3 mb-5 text-center">
+              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-1">
+                Order Number
+              </p>
+              <p className="text-3xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+                #{order.order_number}
+              </p>
+            </div>
+
             {/* Order Summary */}
             <h2 className="text-base font-black text-amber-100 mb-4 relative z-10">
-              Order Summary
+              Summary
             </h2>
             <div className="space-y-2 mb-4 pb-4 border-b border-amber-900/20 relative z-10">
               <div className="flex justify-between text-sm text-zinc-500">
@@ -250,7 +271,7 @@ export default function OrderConfirmationPage() {
               {order.paymentMethod.replace(/_/g, " ")}
             </p>
 
-            {/* CTA */}
+            {/* CTAs */}
             <div className="relative z-10 space-y-3">
               <Link href="/products">
                 <button className="group w-full relative bg-gradient-to-r from-red-800 to-amber-600 text-white py-3 rounded-xl font-bold hover:from-red-700 hover:to-amber-500 transition shadow-lg shadow-red-900/30 overflow-hidden">
