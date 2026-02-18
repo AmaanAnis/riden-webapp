@@ -230,8 +230,8 @@ function ProductsContent() {
                         {product.description}
                       </p>
                       <div className="flex items-center justify-between mt-auto gap-2">
-                        <span className="text-lg sm:text-xl font-black text-white">
-                          Rs.{product.price.toFixed(2)}
+                        <span className="text-sm sm:text-xl font-black text-white">
+                          Rs. {product.price.toFixed(2)}
                         </span>
                         <button
                           onClick={(e) => {
@@ -314,8 +314,8 @@ function ProductsContent() {
                           </p>
                         </div>
                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mt-3">
-                          <span className="text-xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
-                            Rs.{product.price.toFixed(2)}
+                          <span className="text-sm font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+                            Rs. {product.price.toFixed(2)}
                           </span>
                           <button
                             onClick={(e) => {

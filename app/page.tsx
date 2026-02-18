@@ -399,8 +399,8 @@ export default function Home() {
                       {book.author || "Unknown Author"}
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-black text-white">
-                        Rs.{book.price.toFixed(2)}
+                      <span className="text-sm font-black text-white">
+                        Rs. {book.price.toFixed(2)}
                       </span>
                       <button
                         onClick={(e) => {
@@ -484,8 +484,8 @@ export default function Home() {
                         {book.author || "Unknown Author"}
                       </p>
                       <div className="flex items-center justify-between">
-                        <span className="text-lg font-black text-white">
-                          Rs.{book.price.toFixed(2)}
+                        <span className="text-sm font-black text-white">
+                          Rs. {book.price.toFixed(2)}
                         </span>
                         <button
                           onClick={(e) => {
