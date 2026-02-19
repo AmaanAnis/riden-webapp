@@ -54,6 +54,17 @@ export default function OrderConfirmationPage() {
   useEffect(() => {
     fetchOrder();
   }, [orderId]);
+  useEffect(() => {
+    if (order && typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "Purchase", {
+        value: order.totalAmount,
+        currency: "PKR",
+        content_ids: order.products.map((p) => p.product._id),
+        content_type: "product",
+        num_items: order.products.length,
+      });
+    }
+  }, [order]);
 
   const fetchOrder = async () => {
     try {

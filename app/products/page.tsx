@@ -63,6 +63,17 @@ function ProductsContent() {
       author: product.author,
     });
     toast.success("Added to cart!");
+    // Meta Pixel — AddToCart
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        value: product.price,
+        currency: "PKR",
+        content_ids: [product._id],
+        content_name: product.title,
+        content_type: "product",
+        num_items: 1,
+      });
+    }
   };
 
   const getSortedAndFilteredProducts = () => {

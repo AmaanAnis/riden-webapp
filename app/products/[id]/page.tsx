@@ -71,6 +71,18 @@ export default function ProductDetailPage() {
         `Added ${quantity} ${quantity === 1 ? "book" : "books"} to cart!`,
       );
       setTimeout(() => setIsAdded(false), 2000);
+
+      // Meta Pixel — AddToCart
+      if (typeof window !== "undefined" && (window as any).fbq) {
+        (window as any).fbq("track", "AddToCart", {
+          value: product.price * quantity,
+          currency: "PKR",
+          content_ids: [product._id],
+          content_name: product.title,
+          content_type: "product",
+          num_items: quantity,
+        });
+      }
     } catch {
       toast.error("Failed to add to cart");
     }

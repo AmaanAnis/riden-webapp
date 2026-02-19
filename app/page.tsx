@@ -126,16 +126,28 @@ export default function Home() {
     setEmail("");
   };
 
-  const handleAddToCart = (book: Product) => {
+  const handleAddToCart = (product: Product) => {
     addToCart({
-      productId: book._id,
-      title: book.title,
-      price: book.price,
+      productId: product._id,
+      title: product.title,
+      price: product.price,
       quantity: 1,
-      image: book.image,
-      author: book.author,
+      image: product.image,
+      author: product.author,
     });
     toast.success("Added to cart!");
+
+    // Meta Pixel — AddToCart
+    if (typeof window !== "undefined" && (window as any).fbq) {
+      (window as any).fbq("track", "AddToCart", {
+        value: product.price,
+        currency: "PKR",
+        content_ids: [product._id],
+        content_name: product.title,
+        content_type: "product",
+        num_items: 1,
+      });
+    }
   };
 
   const handleFavorite = () => toast.success("Added to wishlist!");
@@ -347,8 +359,8 @@ export default function Home() {
           </p>
 
           {/* Giant headline */}
-          <h1 className="text-center text-[clamp(3.5rem,9vw,7rem)] font-black leading-[0.92] tracking-tight mb-8 animate-fadeIn">
-            <span className="block text-white p-2">Every Page,</span>
+          <h1 className="text-center text-[clamp(3.5rem,10vw,8rem)] font-black leading-[0.92] tracking-tight mb-8 animate-fadeIn">
+            <span className="block text-white">Every Page,</span>
             <span className="block bg-gradient-to-r from-red-600 via-amber-400 to-red-500 bg-clip-text text-transparent">
               A New World
             </span>
