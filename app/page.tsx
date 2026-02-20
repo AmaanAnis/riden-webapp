@@ -355,12 +355,12 @@ export default function Home() {
 
           {/* Micro label */}
           <p className="text-center text-[10px] font-black tracking-[0.4em] text-zinc-800 uppercase mb-5">
-            Est. 2024 &nbsp;·&nbsp; Curated Books &nbsp;·&nbsp; Pakistan
+            Est. {new Date().getFullYear()} &nbsp;·&nbsp; Curated Books &nbsp;·&nbsp; Pakistan
           </p>
 
           {/* Giant headline */}
           <h1 className="text-center text-[clamp(3.5rem,10vw,8rem)] font-black leading-[0.92] tracking-tight mb-8 animate-fadeIn">
-            <span className="block text-white">Every Page,</span>
+            <span className="block text-white">Every Book,</span>
             <span className="block bg-gradient-to-r from-red-600 via-amber-400 to-red-500 bg-clip-text text-transparent">
               A New World
             </span>
