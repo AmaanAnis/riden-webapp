@@ -70,7 +70,9 @@ export default function CheckoutPage() {
     "Islamabad Capital Territory": ["Islamabad"],
   };
 
-  const grandTotal = cartTotal;
+  const subTotal = cartTotal;
+  const SHIPPING_FEE = 200;
+  const grandTotal = cartTotal + SHIPPING_FEE;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -371,12 +373,14 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-sm text-zinc-500">
                   <span>Subtotal</span>
                   <span className="text-amber-100/70">
-                    Rs.{grandTotal.toFixed(2)}
+                    Rs.{subTotal.toFixed(2)}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm text-zinc-500">
                   <span>Shipping</span>
-                  <span className="text-amber-400">Free</span>
+                  <span className="text-amber-100/70">
+                    Rs.{SHIPPING_FEE.toFixed(2)}
+                  </span>
                 </div>
               </div>
 

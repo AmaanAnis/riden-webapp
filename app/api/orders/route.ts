@@ -89,9 +89,11 @@ export async function POST(request: NextRequest) {
       }),
     );
 
-    const calculatedTotal = Number(
+    const SHIPPING_FEE = 200;
+    const productsTotal = Number(
       products.reduce((sum, p) => sum + p.totalPrice, 0).toFixed(2),
     );
+    const calculatedTotal = Number((productsTotal + SHIPPING_FEE).toFixed(2));
 
     if (calculatedTotal !== Number(totalAmount.toFixed(2))) {
       throw new Error("Total amount mismatch");

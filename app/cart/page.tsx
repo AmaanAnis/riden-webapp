@@ -171,10 +171,10 @@ export default function CartPage() {
                     Rs.{cartTotal.toFixed(2)}
                   </span>
                 </div>
-                <div className="flex justify-between text-sm text-zinc-500">
+                {/* <div className="flex justify-between text-sm text-zinc-500">
                   <span>Shipping</span>
-                  <span className="text-amber-400">Free</span>
-                </div>
+                  <span className="text-amber-400">200</span>
+                </div> */}
               </div>
 
               <div className="flex justify-between text-white font-black mb-6 relative z-10">

@@ -293,7 +293,7 @@ export default function OrderConfirmationPage() {
               </div>
               <div className="flex justify-between text-sm text-zinc-500">
                 <span>Shipping</span>
-                <span className="text-amber-400">Free</span>
+                <span className="text-amber-400">200</span>
               </div>
             </div>
             <div className="flex justify-between font-black mb-6 relative z-10">
