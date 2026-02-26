@@ -2,7 +2,7 @@
 import Link from "next/link";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { BookOpen, UserPlus } from "lucide-react";
 
@@ -19,7 +19,7 @@ export default function SignupPage() {
   const onSignup = async () => {
     try {
       setLoading(true);
-      await redin.post("/api/signup", user);
+      await axios.post("/api/signup", user);
       toast.success("Account created successfully!");
       router.push("/login");
     } catch (error: any) {
@@ -73,7 +73,7 @@ export default function SignupPage() {
               <BookOpen className="w-10 h-10 text-amber-400 relative z-10" />
             </div>
             <h1 className="text-3xl font-black text-white mb-2">
-              Redin
+              riden
               <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
                 Books
               </span>

@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { BookOpen, Grid, List, ShoppingCart, Heart } from "lucide-react";
 import Link from "next/link";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "../context/cartContext";
 import { useSearchParams } from "next/navigation";
@@ -42,7 +42,7 @@ function ProductsContent() {
     try {
       setLoading(true);
       setError(null);
-      const response = await redin("/api/products");
+      const response = await axios("/api/products");
       setProducts(response.data.products || []);
     } catch (error) {
       console.error("Error fetching products:", error);

@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Redin - Your Favorite Book Store",
+  title: "riden - Your Favorite Book Store",
   description: "Discover your next favorite book",
 };
 

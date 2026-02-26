@@ -2,7 +2,7 @@
 import { useState, useEffect } from "react";
 import { BookOpen, ChevronRight, Grid, List } from "lucide-react";
 import Link from "next/link";
-import redin from "axios";
+import axios from "axios";
 
 interface Category {
   _id: string;
@@ -20,7 +20,7 @@ export default function CategoriesPage() {
 
   const fetchCategories = async () => {
     try {
-      const response = await redin("/api/categories");
+      const response = await axios("/api/categories");
       setCategories(response.data.categories || []);
     } catch (error) {
       console.error("Error fetching categories:", error);

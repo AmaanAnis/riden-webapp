@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "@/app/context/cartContext";
 
@@ -42,7 +42,7 @@ export default function ProductDetailPage() {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const response = await redin("/api/products");
+      const response = await axios("/api/products");
       const found = (response.data.products || []).find(
         (p: Product) => p._id === productId,
       );

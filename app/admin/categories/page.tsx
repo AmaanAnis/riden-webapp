@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { Plus, Edit2, Trash2, X, Layers, Search } from "lucide-react";
 import AdminHeader from "@/app/components/AdminHeader";
@@ -25,7 +25,7 @@ export default function AdminCategoriesPage() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const res = await redin("/api/categories");
+      const res = await axios("/api/categories");
       setCategories(res.data.categories || []);
     } catch (error) {
       console.error("Error fetching categories:", error);
@@ -43,9 +43,9 @@ export default function AdminCategoriesPage() {
       }
       let response;
       if (editingId) {
-        response = await redin.put(`/api/categories/${editingId}`, formData);
+        response = await axios.put(`/api/categories/${editingId}`, formData);
       } else {
-        response = await redin.post("/api/categories", formData);
+        response = await axios.post("/api/categories", formData);
       }
       if (response.data.success) {
         toast.success(editingId ? "Category updated" : "Category created");
@@ -61,7 +61,7 @@ export default function AdminCategoriesPage() {
   const handleDelete = async (id: string) => {
     if (!confirm("Are you sure you want to delete this category?")) return;
     try {
-      const response = await redin.delete(`/api/categories/${id}`);
+      const response = await axios.delete(`/api/categories/${id}`);
       if (response.data.success) {
         toast.success("Category deleted");
         fetchData();

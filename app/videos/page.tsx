@@ -320,11 +320,11 @@ export default function VideosPage() {
             <div className="absolute bottom-0 left-0 right-0 p-5 z-30">
               {/* Title + description */}
               <div className="mb-4">
-                {/* Redin brand pill */}
+                {/* riden brand pill */}
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-black/50 backdrop-blur-md border border-amber-800/30 rounded-full mb-3">
                   <BookOpen className="w-3 h-3 text-amber-500" />
                   <span className="text-amber-500/80 text-[9px] font-black tracking-[0.25em] uppercase">
-                    Redin Books
+                    riden Books
                   </span>
                 </div>
                 <h2 className="text-white text-lg font-black mb-1.5 drop-shadow-2xl leading-snug">
@@ -355,7 +355,7 @@ export default function VideosPage() {
                   </button>
 
                   {showProducts && (
-                    <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1 redin-scrollbar">
+                    <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1 riden-scrollbar">
                       {video.products.map((product) => (
                         <div
                           key={product._id}
@@ -548,18 +548,18 @@ export default function VideosPage() {
       )}
 
       <style jsx global>{`
-        .redin-scrollbar::-webkit-scrollbar {
+        .riden-scrollbar::-webkit-scrollbar {
           width: 4px;
         }
-        .redin-scrollbar::-webkit-scrollbar-track {
+        .riden-scrollbar::-webkit-scrollbar-track {
           background: rgba(0, 0, 0, 0.3);
           border-radius: 10px;
         }
-        .redin-scrollbar::-webkit-scrollbar-thumb {
+        .riden-scrollbar::-webkit-scrollbar-thumb {
           background: rgba(180, 83, 9, 0.4);
           border-radius: 10px;
         }
-        .redin-scrollbar::-webkit-scrollbar-thumb:hover {
+        .riden-scrollbar::-webkit-scrollbar-thumb:hover {
           background: rgba(217, 119, 6, 0.6);
         }
       `}</style>

@@ -39,9 +39,9 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     .join("");
 
   await transporter.sendMail({
-    from: `"Redin Books" <${process.env.GMAIL_USER}>`,
+    from: `"riden Books" <${process.env.GMAIL_USER}>`,
     to: data.customerEmail,
-    subject: `Order Confirmed — #${data.orderNumber} | Redin Books`,
+    subject: `Order Confirmed — #${data.orderNumber} | riden Books`,
     html: `
         <!DOCTYPE html>
         <html>
@@ -50,7 +50,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 
                 <!-- Header -->
                 <div style="background:linear-gradient(135deg,#7f1d1d,#92400e);padding:32px 32px 24px;">
-                    <h1 style="margin:0;color:#fde68a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">Redin Books</h1>
+                    <h1 style="margin:0;color:#fde68a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">riden Books</h1>
                     <p style="margin:8px 0 0;color:#fcd34d;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;">Order Confirmed ✓</p>
                 </div>
 
@@ -108,7 +108,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 
                 <!-- Footer -->
                 <div style="background:#09090b;border-top:1px solid #3b1a08;padding:20px 32px;text-align:center;">
-                    <p style="color:#3f3f46;font-size:12px;margin:0;">© 2025 Redin Books · Thank you for your order</p>
+                    <p style="color:#3f3f46;font-size:12px;margin:0;">© 2025 riden Books · Thank you for your order</p>
                 </div>
             </div>
         </body>
@@ -119,7 +119,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 // ── Owner notification email ──
 export async function sendOwnerNotificationEmail(data: OrderEmailData) {
   await transporter.sendMail({
-    from: `"Redin Orders" <${process.env.GMAIL_USER}>`,
+    from: `"riden Orders" <${process.env.GMAIL_USER}>`,
     to: process.env.OWNER_EMAIL!,
     subject: `🛍️ New Order #${data.orderNumber} — Rs.${data.totalAmount.toFixed(2)}`,
     html: `

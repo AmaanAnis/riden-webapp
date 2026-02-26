@@ -1,7 +1,7 @@
 "use client";
 import { LogOut, BookOpen } from "lucide-react";
 import { useRouter } from "next/navigation";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 
 export default function AdminHeader() {
@@ -9,7 +9,7 @@ export default function AdminHeader() {
 
   const handleLogout = async () => {
     try {
-      await redin.get("/api/logout");
+      await axios.get("/api/logout");
       toast.success("Logout successful");
       router.push("/login");
     } catch (error: any) {
@@ -30,7 +30,7 @@ export default function AdminHeader() {
             <div className="flex items-center gap-2">
               <BookOpen className="w-6 h-6 text-amber-400" />
               <span className="text-white font-black text-lg">
-                Redin
+                riden
                 <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
                   Books
                 </span>

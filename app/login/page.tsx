@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { BookOpen, LogIn } from "lucide-react";
 import Link from "next/link";
@@ -15,7 +15,7 @@ export default function LoginPage() {
   const onLogin = async () => {
     try {
       setLoading(true);
-      const response = await redin.post("/api/login", user);
+      const response = await axios.post("/api/login", user);
       toast.success("Login success");
       router.push("/admin");
     } catch (error: any) {
@@ -67,7 +67,7 @@ export default function LoginPage() {
               <BookOpen className="w-10 h-10 text-amber-400 relative z-10" />
             </div>
             <h1 className="text-3xl font-black text-white mb-2">
-              Redin
+              riden
               <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
                 Books
               </span>

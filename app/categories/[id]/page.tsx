@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { ShoppingCart, Heart, ChevronLeft, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import redin from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 
 interface Product {
@@ -38,7 +38,7 @@ export default function CategoryDetailPage() {
   const fetchCategoryAndProducts = async () => {
     try {
       setLoading(true);
-      const productsResponse = await redin("/api/products");
+      const productsResponse = await axios("/api/products");
       const allProducts = productsResponse.data.products || [];
       const categoryProducts = allProducts.filter((p: Product) => {
         if (typeof p.category === "string") return p.category === categoryId;
@@ -54,7 +54,7 @@ export default function CategoryDetailPage() {
         setCategory({ _id: categoryId, name: categoryName });
       } else {
         try {
-          const categoryResponse = await redin(`/api/categories/${categoryId}`);
+          const categoryResponse = await axios(`/api/categories/${categoryId}`);
           setCategory(categoryResponse.data.category);
         } catch {}
       }

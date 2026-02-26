@@ -14,7 +14,7 @@ import {
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import redin from "axios";
+import riden from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "./context/cartContext";
 
@@ -67,9 +67,9 @@ export default function Home() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const categoriesResponse = await redin("/api/categories");
+        const categoriesResponse = await riden("/api/categories");
         setCategories(categoriesResponse.data.categories.slice(0, 4) || []);
-        const productsResponse = await redin("/api/products");
+        const productsResponse = await riden("/api/products");
         const products = productsResponse.data.products || [];
         const sortedProducts = [...products].sort(
           (a, b) =>
@@ -347,7 +347,7 @@ export default function Home() {
             <div className="inline-flex items-center gap-3 px-5 py-2 bg-zinc-900/80 border border-amber-700/50 rounded-full backdrop-blur-sm ring-1 ring-inset ring-amber-400/[0.08]">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               <span className="text-amber-400 text-[10px] font-black tracking-[0.3em] uppercase">
-                Redin — Your Literary Universe
+                riden — Your Literary Universe
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-red-700" />
             </div>

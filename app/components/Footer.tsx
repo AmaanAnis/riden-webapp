@@ -10,7 +10,7 @@ export default function Footer() {
         {/* Logo row */}
         <div className="mb-10">
           <h2 className="text-2xl font-black text-white">
-            Redin
+            riden
             <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
               Books
             </span>
@@ -59,7 +59,7 @@ export default function Footer() {
 
         <div className="pt-8 border-t border-amber-900/20 text-center text-zinc-700 text-sm">
           <p>
-            &copy; {new Date().getFullYear()} RedinBooks. All rights reserved.
+            &copy; {new Date().getFullYear()} ridenBooks. All rights reserved.
           </p>
         </div>
       </div>

@@ -57,7 +57,7 @@ export default function Header() {
                 <div className="absolute inset-0 blur-md bg-amber-400/30 rounded-full opacity-0 group-hover:opacity-100 transition" />
               </div>
               <h1 className="text-2xl font-black text-white ml-2">
-                Redin
+                riden
                 <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
                   Books
                 </span>
