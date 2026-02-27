@@ -15,6 +15,7 @@ interface Product {
   price: number;
   image?: string;
   category: string;
+  createdAt?: string;
 }
 
 function ProductsContent() {
@@ -83,8 +84,22 @@ function ProductsContent() {
         product.author?.toLowerCase().includes(searchTerm.toLowerCase()),
     );
     let sorted = [...filtered];
-    if (sortBy === "price-low") sorted.sort((a, b) => a.price - b.price);
-    else if (sortBy === "price-high") sorted.sort((a, b) => b.price - a.price);
+    if (sortBy === "newest") {
+      sorted.sort((a, b) => {
+        // Use createdAt if available, otherwise fall back to ObjectId timestamp
+        const dateA = a.createdAt
+          ? new Date(a.createdAt).getTime()
+          : parseInt(a._id.substring(0, 8), 16) * 1000;
+        const dateB = b.createdAt
+          ? new Date(b.createdAt).getTime()
+          : parseInt(b._id.substring(0, 8), 16) * 1000;
+        return dateB - dateA;
+      });
+    } else if (sortBy === "price-low") {
+      sorted.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-high") {
+      sorted.sort((a, b) => b.price - a.price);
+    }
     return sorted;
   };
 
