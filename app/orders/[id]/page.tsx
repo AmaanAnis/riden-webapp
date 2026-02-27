@@ -285,12 +285,12 @@ export default function OrderConfirmationPage() {
               Summary
             </h2>
             <div className="space-y-2 mb-4 pb-4 border-b border-amber-900/20 relative z-10">
-              <div className="flex justify-between text-sm text-zinc-500">
+              {/* <div className="flex justify-between text-sm text-zinc-500">
                 <span>Subtotal</span>
                 <span className="text-amber-100/70">
                   Rs.{order.totalAmount.toFixed(2)}
                 </span>
-              </div>
+              </div> */}
               <div className="flex justify-between text-sm text-zinc-500">
                 <span>Shipping</span>
                 <span className="text-amber-400">200</span>

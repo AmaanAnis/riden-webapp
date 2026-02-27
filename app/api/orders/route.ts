@@ -7,6 +7,7 @@ import {
   sendOrderConfirmationEmail,
   sendOwnerNotificationEmail,
 } from "@/app/lib/sendOrderEmails";
+import { broadcastOrderNotification } from "@/app/lib/adminConnections";
 
 connect();
 
@@ -139,6 +140,18 @@ export async function POST(request: NextRequest) {
     if (!populatedOrder) {
       throw new Error("Failed to retrieve saved order for email");
     }
+
+    // Broadcast notification to admin clients
+    const notificationData = {
+      orderId: savedOrder._id.toString(),
+      orderNumber: order_number,
+      customerName: shippingAddress.name,
+      customerEmail: shippingAddress.email,
+      totalAmount: calculatedTotal,
+      itemCount: products.length,
+      createdAt: savedOrder.createdAt,
+    };
+    broadcastOrderNotification(notificationData);
 
     const emailData = {
       orderId: savedOrder._id.toString(),
