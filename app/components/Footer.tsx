@@ -10,7 +10,7 @@ export default function Footer() {
         {/* Logo row */}
         <div className="mb-10">
           <h2 className="text-2xl font-black text-white">
-            riden
+            Riden
             <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
               Books
             </span>

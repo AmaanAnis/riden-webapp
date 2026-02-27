@@ -30,7 +30,7 @@ export default function AdminHeader() {
             <div className="flex items-center gap-2">
               <BookOpen className="w-6 h-6 text-amber-400" />
               <span className="text-white font-black text-lg">
-                riden
+                Riden
                 <span className="bg-gradient-to-r from-amber-400 to-red-500 bg-clip-text text-transparent">
                   Books
                 </span>
