@@ -347,7 +347,7 @@ export default function Home() {
             <div className="inline-flex items-center gap-3 px-5 py-2 bg-zinc-900/80 border border-amber-700/50 rounded-full backdrop-blur-sm ring-1 ring-inset ring-amber-400/[0.08]">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
               <span className="text-amber-400 text-[10px] font-black tracking-[0.3em] uppercase">
-                riden — Your Literary Universe
+                Riden — Your Literary Universe
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-red-700" />
             </div>
