@@ -76,7 +76,7 @@ export default function AdminNotificationProvider({
       if (Notification.permission === "granted" && "Notification" in window) {
         new Notification("🎉 New Order!", {
           body: `Order #${orderData.orderNumber}: ${orderData.customerName} - Rs.${orderData.totalAmount}`,
-          icon: "/riden-icon.png",
+          icon: "/favicon.ico",
           tag: orderData.orderId,
           requireInteraction: false,
         });
