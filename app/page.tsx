@@ -243,8 +243,8 @@ export default function Home() {
             {book.author || "Unknown Author"}
           </p>
           <div className="flex items-center justify-between">
-            <span className="text-base font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
-              Rs.{book.price.toFixed(2)}
+            <span className="text-sm sm:text-xl text-base font-black text-white">
+              Rs. {book.price.toFixed(2)}
             </span>
             <button
               onClick={(e) => {
