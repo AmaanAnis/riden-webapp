@@ -195,8 +195,8 @@ export default function CategoryDetailPage() {
                           </p>
                         )}
                         <div className="flex items-center justify-between mt-auto">
-                          <span className="text-lg font-black text-white">
-                            Rs.{product.price.toFixed(2)}
+                          <span className="text-sm sm:text-xl font-black text-white">
+                            Rs. {product.price.toFixed(2)}
                           </span>
                           <button
                             onClick={(e) => {
