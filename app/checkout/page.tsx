@@ -71,7 +71,9 @@ export default function CheckoutPage() {
   };
 
   const subTotal = cartTotal;
-  const SHIPPING_FEE = 200;
+  // Check if any item has free shipping - if all items have free shipping, shipping is free
+  const hasFreeShippingItem = cart.some((item) => item.freeShipping);
+  const SHIPPING_FEE = hasFreeShippingItem ? 0 : 200;
   const grandTotal = cartTotal + SHIPPING_FEE;
 
   const handleInputChange = (
@@ -236,6 +238,11 @@ export default function CheckoutPage() {
                           by {item.author}
                         </p>
                       )}
+                      {item.freeShipping && (
+                        <p className="text-xs font-semibold text-green-400 mb-2 flex items-center gap-1">
+                          ✓ Free Shipping
+                        </p>
+                      )}
                       <p className="text-xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
                         Rs.{item.price.toFixed(2)}
                       </p>
@@ -378,9 +385,14 @@ export default function CheckoutPage() {
                 </div>
                 <div className="flex justify-between text-sm text-zinc-500">
                   <span>Shipping</span>
-                  <span className="text-amber-100/70">
-                    Rs.{SHIPPING_FEE.toFixed(2)}
-                  </span>
+                  <div className="text-right">
+                    <span className={hasFreeShippingItem ? "text-green-400 font-semibold" : "text-amber-100/70"}>
+                      Rs.{SHIPPING_FEE.toFixed(2)}
+                    </span>
+                    {hasFreeShippingItem && (
+                      <p className="text-xs text-green-400/70 mt-1">✓ Free shipping applied</p>
+                    )}
+                  </div>
                 </div>
               </div>
 

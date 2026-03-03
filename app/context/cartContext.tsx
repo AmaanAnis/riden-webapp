@@ -9,6 +9,7 @@ interface CartItem {
     quantity: number;
     image?: string;
     author?: string;
+    freeShipping?: boolean;
 }
 
 interface CartContextType {

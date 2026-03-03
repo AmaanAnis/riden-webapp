@@ -35,6 +35,10 @@ const productSchema = new mongoose.Schema(
             type: String,
             required: false,
         },
+        freeShipping: {
+            type: Boolean,
+            default: false,
+        },
     },
     {
         timestamps: true,

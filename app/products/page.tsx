@@ -16,6 +16,7 @@ interface Product {
   image?: string;
   category: string;
   createdAt?: string;
+  freeShipping?: boolean;
 }
 
 function ProductsContent() {
@@ -62,6 +63,7 @@ function ProductsContent() {
       quantity: 1,
       image: product.image,
       author: product.author,
+      freeShipping: product.freeShipping,
     });
     toast.success("Added to cart!");
     // Meta Pixel — AddToCart
@@ -252,7 +254,12 @@ function ProductsContent() {
                           {product.author}
                         </p>
                       )}
-                      <p className="text-xs text-zinc-700 mb-3 line-clamp-2 hidden sm:block">
+                      {product.freeShipping && (
+                        <p className="text-xs font-semibold text-green-400 mb-2">
+                          ✓ Free Shipping
+                        </p>
+                      )}
+                      <p className="text-xs text-zinc-700 mb-3 line-clamp-2 hidden sm:block flex-1">
                         {product.description}
                       </p>
                       <div className="flex items-center justify-between mt-auto gap-2">
@@ -333,6 +340,11 @@ function ProductsContent() {
                           {product.author && (
                             <p className="text-xs text-zinc-600 mt-0.5">
                               {product.author}
+                            </p>
+                          )}
+                          {product.freeShipping && (
+                            <p className="text-xs font-semibold text-green-400 mt-1">
+                              ✓ Free Shipping
                             </p>
                           )}
                           <p className="text-sm text-zinc-700 mt-2 line-clamp-2 hidden sm:block">

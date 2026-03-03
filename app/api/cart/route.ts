@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { productId, quantity = 1, title, price, image, author } = body;
+        const { productId, quantity = 1, title, price, image, author, freeShipping } = body;
 
         // Get existing cart
         const cartCookie = request.cookies.get("cart")?.value;
@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
                 price,
                 image,
                 author,
+                freeShipping: freeShipping || false,
             });
         }
 

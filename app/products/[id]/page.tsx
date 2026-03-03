@@ -22,6 +22,7 @@ interface Product {
   price: number;
   image?: string;
   category: { _id: string; name: string } | string;
+  freeShipping?: boolean;
 }
 
 export default function ProductDetailPage() {
@@ -65,6 +66,7 @@ export default function ProductDetailPage() {
         quantity,
         image: product.image,
         author: product.author,
+        freeShipping: product.freeShipping,
       });
       setIsAdded(true);
       toast.success(
@@ -98,6 +100,7 @@ export default function ProductDetailPage() {
         quantity,
         image: product.image,
         author: product.author,
+        freeShipping: product.freeShipping,
       });
       toast.success("Proceeding to checkout...");
       router.push("/checkout");
@@ -248,6 +251,18 @@ export default function ProductDetailPage() {
                   </span>
                 </Link>
               </div>
+
+              {/* Free Shipping Badge */}
+              {product.freeShipping && (
+                <div className="mb-6 p-3 bg-green-900/20 border border-green-700/30 rounded-xl">
+                  <p className="text-green-400 font-semibold text-sm flex items-center gap-2">
+                    ✓ Free Shipping Available
+                  </p>
+                  <p className="text-green-400/70 text-xs mt-1">
+                    Shipping cost will be waived for this product
+                  </p>
+                </div>
+              )}
 
               {/* Quantity */}
               <div className="mb-8">

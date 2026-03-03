@@ -47,6 +47,7 @@ export default function AdminProductsPage() {
     description: "",
     image: "",
     publicId: "",
+    freeShipping: false,
   });
 
   useEffect(() => {
@@ -96,6 +97,7 @@ export default function AdminProductsPage() {
         description: formData.description.trim() || "",
         image: formData.image,
         publicId: formData.publicId || undefined,
+        freeShipping: formData.freeShipping,
       };
       let response;
       if (editingId) {
@@ -151,6 +153,7 @@ export default function AdminProductsPage() {
         description: product.description || "",
         image: product.image || "",
         publicId: product.publicId || "",
+        freeShipping: (product as any).freeShipping || false,
       });
       setPreviewImage(product.image || null);
     } else {
@@ -163,6 +166,7 @@ export default function AdminProductsPage() {
         description: "",
         image: "",
         publicId: "",
+        freeShipping: false,
       });
       setPreviewImage(null);
     }
@@ -181,6 +185,7 @@ export default function AdminProductsPage() {
       description: "",
       image: "",
       publicId: "",
+      freeShipping: false,
     });
   };
 
@@ -488,6 +493,23 @@ export default function AdminProductsPage() {
                     ))}
                   </select>
                 </div>
+              </div>
+              <div className="flex items-center gap-3 p-3.5 bg-black/40 border border-amber-900/25 rounded-xl">
+                <input
+                  type="checkbox"
+                  id="freeShipping"
+                  checked={formData.freeShipping}
+                  onChange={(e) =>
+                    setFormData({ ...formData, freeShipping: e.target.checked })
+                  }
+                  className="w-4 h-4 rounded cursor-pointer accent-amber-500"
+                />
+                <label
+                  htmlFor="freeShipping"
+                  className="flex-1 text-sm font-semibold text-amber-100/70 cursor-pointer hover:text-amber-100 transition"
+                >
+                  Free Shipping
+                </label>
               </div>
               <div>
                 <label className="block text-xs font-bold text-amber-100/50 mb-2 tracking-wider uppercase">
