@@ -17,7 +17,7 @@ import {
 import AdminHeader from "@/app/components/AdminHeader";
 
 interface OrderItem {
-  product: { _id: string; title: string; price: number };
+  product: { _id: string; title: string; price: number; freeShipping?: boolean };
   quantity: number;
   totalPrice: number;
   status: string;
@@ -122,6 +122,13 @@ export default function AdminOrdersPage() {
       default:
         return "ring-amber-500/20";
     }
+  };
+
+  const calculateShippingFee = (order: Order) => {
+    const hasFreeShippingItem = order.products.some(
+      (item) => item.product?.freeShipping
+    );
+    return hasFreeShippingItem ? 0 : 200;
   };
 
   return (
@@ -423,15 +430,31 @@ export default function AdminOrdersPage() {
             </div>
 
             {/* Footer */}
-            <div className="relative z-10 px-6 py-5 border-t border-amber-900/20 bg-black/30 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-zinc-600">Payment:</span>
-                <span className="text-amber-100/70 font-semibold capitalize">
-                  {selectedOrder.paymentMethod.replace(/_/g, " ")}
-                </span>
-              </div>
-              <div className="text-2xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
-                Rs.{selectedOrder.totalAmount.toFixed(2)}
+            <div className="relative z-10 px-6 py-5 border-t border-amber-900/20 bg-black/30">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-zinc-600">Payment:</span>
+                  <span className="text-amber-100/70 font-semibold capitalize">
+                    {selectedOrder.paymentMethod.replace(/_/g, " ")}
+                  </span>
+                </div>
+                <div className="space-y-1 text-right">
+                  <div className="flex justify-between gap-4 text-sm">
+                    <span className="text-zinc-600">Shipping:</span>
+                    <span
+                      className={`font-semibold ${
+                        calculateShippingFee(selectedOrder) === 0
+                          ? "text-green-400"
+                          : "text-amber-400"
+                      }`}
+                    >
+                      Rs.{calculateShippingFee(selectedOrder).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="text-2xl font-black bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
+                    Rs.{selectedOrder.totalAmount.toFixed(2)}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
