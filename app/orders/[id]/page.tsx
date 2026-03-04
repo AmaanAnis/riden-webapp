@@ -19,6 +19,7 @@ interface OrderItem {
     author?: string;
     price: number;
     image?: string;
+    freeShipping?: boolean;
   };
   quantity: number;
   totalPrice: number;
@@ -82,6 +83,17 @@ export default function OrderConfirmationPage() {
       setLoading(false);
     }
   };
+
+  // Calculate shipping fee based on products
+  const calculateShippingFee = () => {
+    if (!order) return 200;
+    const hasFreeShippingItem = order.products.some(
+      (item) => item.product.freeShipping
+    );
+    return hasFreeShippingItem ? 0 : 200;
+  };
+
+  const shippingFee = order ? calculateShippingFee() : 200;
 
   if (loading) {
     return (
@@ -293,7 +305,22 @@ export default function OrderConfirmationPage() {
               </div> */}
               <div className="flex justify-between text-sm text-zinc-500">
                 <span>Shipping</span>
-                <span className="text-amber-400">200</span>
+                <div className="text-right">
+                  <span
+                    className={
+                      shippingFee === 0
+                        ? "text-green-400 font-semibold"
+                        : "text-amber-400"
+                    }
+                  >
+                    Rs.{shippingFee.toFixed(2)}
+                  </span>
+                  {shippingFee === 0 && (
+                    <p className="text-xs text-green-400/70 mt-1">
+                      ✓ Free shipping applied
+                    </p>
+                  )}
+                </div>
               </div>
             </div>
             <div className="flex justify-between font-black mb-6 relative z-10">
