@@ -32,6 +32,7 @@ interface Product {
   image?: string;
   category: string;
   createdAt: string;
+  freeShipping?: boolean;
 }
 
 export default function Home() {
@@ -242,6 +243,11 @@ export default function Home() {
           <p className="text-xs text-zinc-400 mb-4 font-medium tracking-wide">
             {book.author || "Unknown Author"}
           </p>
+          {book.freeShipping && (
+            <p className="text-xs font-semibold text-green-400 mb-2">
+              ✓ Free Shipping
+            </p>
+          )}
           <div className="flex items-center justify-between">
             <span className="text-sm sm:text-xl text-base font-black text-white">
               Rs. {book.price.toFixed(2)}
