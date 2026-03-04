@@ -259,9 +259,9 @@ function ProductsContent() {
                           ✓ Free Shipping
                         </p>
                       )}
-                      <p className="text-xs text-zinc-700 mb-3 line-clamp-2 hidden sm:block flex-1">
+                      {/* <p className="text-xs text-zinc-700 mb-3 line-clamp-2 hidden sm:block flex-1">
                         {product.description}
-                      </p>
+                      </p> */}
                       <div className="flex items-center justify-between mt-auto gap-2">
                         <span className="text-sm sm:text-xl font-black text-white">
                           Rs. {product.price.toFixed(2)}
