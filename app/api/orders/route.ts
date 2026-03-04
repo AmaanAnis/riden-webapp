@@ -86,11 +86,14 @@ export async function POST(request: NextRequest) {
           quantity: item.quantity,
           totalPrice: product.price * item.quantity,
           status: "pending",
+          freeShipping: product.freeShipping,
         };
       }),
     );
 
-    const SHIPPING_FEE = 200;
+    // Check if any item has free shipping - if so, shipping is free
+    const hasFreeShippingItem = products.some((p) => p.freeShipping);
+    const SHIPPING_FEE = hasFreeShippingItem ? 0 : 200;
     const productsTotal = Number(
       products.reduce((sum, p) => sum + p.totalPrice, 0).toFixed(2),
     );
@@ -120,9 +123,12 @@ export async function POST(request: NextRequest) {
         ? (lastOrder as any).order_number + 1
         : 1000;
 
+    // Clean products array - remove freeShipping field before saving
+    const productsForOrder = products.map(({ freeShipping, ...rest }) => rest);
+
     const newOrder = new Order({
       user: userId,
-      products,
+      products: productsForOrder,
       totalAmount: calculatedTotal,
       shippingAddress,
       paymentMethod,
