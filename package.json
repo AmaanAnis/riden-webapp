@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^2.0.0",
+    "@vercel/speed-insights": "latest",
     "axios": "^1.13.5",
     "bcryptjs": "^3.0.3",
     "cloudinary": "^2.9.0",
