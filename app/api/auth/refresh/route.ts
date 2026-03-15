@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
         role: user.role,
       },
       process.env.TOKEN_SECRET!,
-      { expiresIn: "1d" },
+      { expiresIn: "15m" },
     );
 
     const response = NextResponse.json({

@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
         role: user.role,
       },
       process.env.TOKEN_SECRET!,
-      { expiresIn: "1d" },
+      { expiresIn: "15m" },
     );
 
     // Refresh token — long lived
