@@ -1,42 +1,60 @@
-// proxy.ts (at project root)
-import { NextResponse } from 'next/server'
-import type { NextRequest } from 'next/server'
-import jwt from 'jsonwebtoken' 
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import jwt from "jsonwebtoken";
 
-export function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname
-  const isAdminPath = path.startsWith('/admin')
-  const token = request.cookies.get('token')?.value
+export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const isAdminPath = path.startsWith("/admin");
+  const token = request.cookies.get("token")?.value;
+  const refreshToken = request.cookies.get("refreshToken")?.value;
 
-  // If trying to access admin path
   if (isAdminPath) {
-    // No token - redirect to login
-    if (!token) {
-      return NextResponse.redirect(new URL('/login', request.nextUrl))
+    if (!token && !refreshToken) {
+      return NextResponse.redirect(new URL("/login", request.nextUrl));
     }
 
-    // Token exists - verify it and check if user is admin
-    try {
-      const decoded = jwt.verify(token, process.env.TOKEN_SECRET!) as any
-      
-      // Check if user role is admin
-      if (decoded.role === 'admin') {
-        // User is admin, allow access
-        return NextResponse.next()
-      } else {
-        // User is not admin (default role is "user"), redirect to home
-        return NextResponse.redirect(new URL('/', request.nextUrl))
+    // Try access token first
+    if (token) {
+      try {
+        const decoded = jwt.verify(token, process.env.TOKEN_SECRET!) as any;
+        if (decoded.role === "admin") return NextResponse.next();
+        return NextResponse.redirect(new URL("/", request.nextUrl));
+      } catch {
+        // Access token expired — fall through to refresh
       }
-    } catch (error) {
-      // Token is invalid or expired - redirect to login
-      return NextResponse.redirect(new URL('/login', request.nextUrl))
     }
+
+    // Try refreshing using refresh token
+    if (refreshToken) {
+      try {
+        const decoded = jwt.verify(
+          refreshToken,
+          process.env.REFRESH_TOKEN_SECRET!,
+        ) as any;
+        const newAccessToken = jwt.sign(
+          { id: decoded.id, role: decoded.role },
+          process.env.TOKEN_SECRET!,
+          { expiresIn: "15m" },
+        );
+        const response = NextResponse.next();
+        response.cookies.set("token", newAccessToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          maxAge: 15 * 60,
+        });
+        return response;
+      } catch {
+        return NextResponse.redirect(new URL("/login", request.nextUrl));
+      }
+    }
+
+    return NextResponse.redirect(new URL("/login", request.nextUrl));
   }
 
-  // Not an admin path, allow access
-  return NextResponse.next()
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
-}
+  matcher: ["/admin/:path*"],
+};
