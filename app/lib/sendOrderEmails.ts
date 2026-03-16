@@ -79,10 +79,6 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                             <tbody>${itemRows}</tbody>
                         </table>
                         <div style="border-top:1px solid #3b1a08;margin-top:12px;padding-top:12px;">
-                            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-                                <span style="color:#71717a;font-size:13px;">Shipping</span>
-                                <span style="color:#f59e0b;font-size:13px;font-weight:700;">200</span>
-                            </div>
                             <div style="display:flex;justify-content:space-between;">
                                 <span style="color:#fde68a;font-size:15px;font-weight:900;">Total</span>
                                 <span style="color:#fbbf24;font-size:18px;font-weight:900;">Rs.${data.totalAmount.toFixed(2)}</span>
