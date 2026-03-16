@@ -17,10 +17,14 @@ import {
 import AdminHeader from "@/app/components/AdminHeader";
 
 interface OrderItem {
-  product: { _id: string; title: string; price: number; freeShipping?: boolean };
+  product: {
+    _id: string;
+    title: string;
+    price: number;
+    freeShipping?: boolean;
+  };
   quantity: number;
   totalPrice: number;
-  status: string;
 }
 
 interface User {
@@ -33,6 +37,7 @@ interface Order {
   _id: string;
   user: User | null;
   products: OrderItem[];
+  status: string;
   totalAmount: number;
   shippingAddress: {
     name: string;
@@ -126,7 +131,7 @@ export default function AdminOrdersPage() {
 
   const calculateShippingFee = (order: Order) => {
     const hasFreeShippingItem = order.products.some(
-      (item) => item.product?.freeShipping
+      (item) => item.product?.freeShipping,
     );
     return hasFreeShippingItem ? 0 : 200;
   };
@@ -208,12 +213,10 @@ export default function AdminOrdersPage() {
                     </div>
                   </div>
                   <span
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(order.products[0]?.status || "pending")}`}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${getStatusColor(order.status || "pending")}`}
                   >
-                    {(order.products[0]?.status || "pending")
-                      .charAt(0)
-                      .toUpperCase() +
-                      (order.products[0]?.status || "pending").slice(1)}
+                    {(order.status || "pending").charAt(0).toUpperCase() +
+                      (order.status || "pending").slice(1)}
                   </span>
                 </div>
                 <div className="relative z-10 grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
@@ -406,8 +409,7 @@ export default function AdminOrdersPage() {
                     { id: "delivered", icon: CheckCircle, label: "Delivered" },
                     { id: "cancelled", icon: XCircle, label: "Cancelled" },
                   ].map((status) => {
-                    const isActive =
-                      selectedOrder.products[0]?.status === status.id;
+                    const isActive = selectedOrder.status === status.id;
                     return (
                       <button
                         key={status.id}

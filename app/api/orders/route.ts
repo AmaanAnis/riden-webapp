@@ -85,13 +85,11 @@ export async function POST(request: NextRequest) {
           product: product._id,
           quantity: item.quantity,
           totalPrice: product.price * item.quantity,
-          status: "pending",
           freeShipping: product.freeShipping,
         };
       }),
     );
 
-    // Check if any item has free shipping - if so, shipping is free
     const hasFreeShippingItem = products.some((p) => p.freeShipping);
     const SHIPPING_FEE = hasFreeShippingItem ? 0 : 200;
     const productsTotal = Number(
@@ -114,7 +112,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Compute order_number directly — avoids pre-save hook timing issues
     const lastOrder = await Order.findOne({}, { order_number: 1 })
       .sort({ order_number: -1 })
       .lean();
@@ -123,12 +120,13 @@ export async function POST(request: NextRequest) {
         ? (lastOrder as any).order_number + 1
         : 1000;
 
-    // Clean products array - remove freeShipping field before saving
+    // Remove freeShipping helper field before saving
     const productsForOrder = products.map(({ freeShipping, ...rest }) => rest);
 
     const newOrder = new Order({
       user: userId,
       products: productsForOrder,
+      status: "pending", // order-level status
       totalAmount: calculatedTotal,
       shippingAddress,
       paymentMethod,
@@ -137,7 +135,6 @@ export async function POST(request: NextRequest) {
 
     const savedOrder = await newOrder.save();
 
-    // Populate product titles for emails
     const populatedOrder = await Order.findById(savedOrder._id).populate({
       path: "products.product",
       model: "products",
@@ -147,7 +144,6 @@ export async function POST(request: NextRequest) {
       throw new Error("Failed to retrieve saved order for email");
     }
 
-    // Broadcast notification to admin clients
     const notificationData = {
       orderId: savedOrder._id.toString(),
       orderNumber: order_number,
@@ -180,7 +176,6 @@ export async function POST(request: NextRequest) {
       paymentMethod,
     };
 
-    // Fire-and-forget — don't delay the order response
     Promise.all([
       sendOrderConfirmationEmail(emailData),
       sendOwnerNotificationEmail(emailData),

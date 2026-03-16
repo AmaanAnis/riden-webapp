@@ -42,14 +42,15 @@ export default function AdminDashboard() {
         axios("/api/orders"),
       ]);
       const orders = ordersRes.data.orders || [];
-      const totalRevenue = orders.reduce(
+      const activeOrders = orders.filter((o: any) => o.status !== "cancelled");
+      const totalRevenue = activeOrders.reduce(
         (sum: number, order: any) => sum + (order.totalAmount || 0),
         0,
       );
       setStats({
         totalProducts: productsRes.data.products?.length || 0,
         totalCategories: categoriesRes.data.categories?.length || 0,
-        totalOrders: orders.length,
+        totalOrders: activeOrders.length,
         totalRevenue,
       });
     } catch (error) {

@@ -27,13 +27,14 @@ const orderSchema = new mongoose.Schema(
           type: Number,
           required: true,
         },
-        status: {
-          type: String,
-          enum: ["pending", "shipped", "delivered", "cancelled"],
-          default: "pending",
-        },
       },
     ],
+    // Status moved to order level — all items ship together as one package
+    status: {
+      type: String,
+      enum: ["pending", "shipped", "delivered", "cancelled"],
+      default: "pending",
+    },
     totalAmount: {
       type: Number,
       required: true,
@@ -56,7 +57,7 @@ const orderSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-// Always delete and re-register — safe, only affects in-memory schema cache
+
 delete (mongoose.models as any)["orders"];
 const Order = mongoose.model("orders", orderSchema);
 export default Order;
