@@ -23,6 +23,7 @@ interface OrderEmailData {
     phone: string;
   };
   paymentMethod: string;
+  shippingFee: number;
 }
 
 // ── Customer confirmation email ──
@@ -79,7 +80,15 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                             <tbody>${itemRows}</tbody>
                         </table>
                         <div style="border-top:1px solid #3b1a08;margin-top:12px;padding-top:12px;">
-                            <div style="display:flex;justify-content:space-between;">
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span style="color:#71717a;font-size:13px;">Subtotal</span>
+                                <span style="color:#a1a1aa;font-size:13px;">Rs.${(data.totalAmount - data.shippingFee).toFixed(2)}</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                                <span style="color:#71717a;font-size:13px;">Shipping</span>
+                                <span style="color:${data.shippingFee === 0 ? "#4ade80" : "#a1a1aa"};font-size:13px;font-weight:600;">${data.shippingFee === 0 ? "Free" : `Rs.${data.shippingFee.toFixed(2)}`}</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;border-top:1px solid #3b1a08;padding-top:8px;margin-top:4px;">
                                 <span style="color:#fde68a;font-size:15px;font-weight:900;">Total</span>
                                 <span style="color:#fbbf24;font-size:18px;font-weight:900;">Rs.${data.totalAmount.toFixed(2)}</span>
                             </div>
@@ -174,6 +183,14 @@ export async function sendOwnerNotificationEmail(data: OrderEmailData) {
                         `,
                           )
                           .join("")}
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1c1006;">
+                            <span style="color:#71717a;font-size:13px;">Shipping</span>
+                            <span style="color:${data.shippingFee === 0 ? "#4ade80" : "#f59e0b"};font-size:13px;font-weight:600;">${data.shippingFee === 0 ? "Free" : `Rs.${data.shippingFee.toFixed(2)}`}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1c1006;">
+                            <span style="color:#71717a;font-size:13px;">Shipping</span>
+                            <span style="color:${data.shippingFee === 0 ? "#4ade80" : "#f59e0b"};font-size:13px;font-weight:600;">${data.shippingFee === 0 ? "Free" : `Rs.${data.shippingFee.toFixed(2)}`}</span>
+                        </div>
                         <div style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;">
                             <span style="color:#fde68a;font-weight:900;font-size:15px;">Total</span>
                             <span style="color:#fbbf24;font-weight:900;font-size:20px;">Rs.${data.totalAmount.toFixed(2)}</span>

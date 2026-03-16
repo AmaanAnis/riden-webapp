@@ -173,6 +173,7 @@ export async function POST(request: NextRequest) {
         country: shippingAddress.country,
         phone: shippingAddress.phone,
       },
+      shippingFee: SHIPPING_FEE,
       paymentMethod,
     };
 
