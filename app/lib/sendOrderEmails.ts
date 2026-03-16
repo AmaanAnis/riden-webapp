@@ -50,14 +50,14 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
 
                 <!-- Header -->
                 <div style="background:linear-gradient(135deg,#7f1d1d,#92400e);padding:32px 32px 24px;">
-                    <h1 style="margin:0;color:#fde68a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">riden Books</h1>
+                    <h1 style="margin:0;color:#fde68a;font-size:24px;font-weight:900;letter-spacing:-0.5px;">Riden Books</h1>
                     <p style="margin:8px 0 0;color:#fcd34d;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase;">Order Confirmed ✓</p>
                 </div>
 
                 <!-- Body -->
                 <div style="padding:32px;">
                     <p style="color:#d4a76a;font-size:15px;margin:0 0 6px;">Hi <strong style="color:#fde68a;">${data.customerName}</strong>,</p>
-                    <p style="color:#71717a;font-size:14px;margin:0 0 24px;">Your order has been placed successfully. We'll notify you when it ships!</p>
+                    <p style="color:#71717a;font-size:14px;margin:0 0 24px;">Your order has been placed successfully. You'll receive it within 5-7 business days!</p>
 
                     <!-- Order Number Banner -->
                     <div style="background:linear-gradient(135deg,#1c0a00,#0f0a00);border:1px solid #78350f;border-radius:10px;padding:14px 20px;margin-bottom:20px;text-align:center;">
