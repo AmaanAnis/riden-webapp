@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from "react";
 import { BookOpen, Grid, List, ShoppingCart, Heart } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "../context/cartContext";
@@ -220,10 +221,12 @@ function ProductsContent() {
                     {/* Image */}
                     <div className="relative overflow-hidden aspect-[3/4] bg-zinc-800">
                       {product.image ? (
-                        <img
+                        <Image
                           src={product.image}
                           alt={product.title}
-                          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                          fill
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          className="object-cover group-hover:scale-105 transition duration-500"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
@@ -318,10 +321,12 @@ function ProductsContent() {
                       {/* Thumbnail */}
                       <div className="relative w-20 h-28 sm:w-24 sm:h-32 overflow-hidden rounded-xl flex-shrink-0 bg-zinc-800 border border-amber-900/15">
                         {product.image ? (
-                          <img
+                          <Image
                             src={product.image}
                             alt={product.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            fill
+                            sizes="(max-width: 640px) 80px, 96px"
+                            className="object-cover group-hover:scale-105 transition duration-500"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">

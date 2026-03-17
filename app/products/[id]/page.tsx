@@ -9,6 +9,7 @@ import {
   Check,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -23,6 +24,12 @@ interface Product {
   image?: string;
   category: { _id: string; name: string } | string;
   freeShipping?: boolean;
+}
+
+// Optimize Cloudinary images — serve WebP at reduced size for faster mobile loads
+function optimizeImage(url: string): string {
+  if (!url || !url.includes("cloudinary.com")) return url;
+  return url.replace("/upload/", "/upload/f_auto,q_auto,w_800/");
 }
 
 export default function ProductDetailPage() {
@@ -43,11 +50,8 @@ export default function ProductDetailPage() {
   const fetchProduct = async () => {
     try {
       setLoading(true);
-      const response = await axios("/api/products");
-      const found = (response.data.products || []).find(
-        (p: Product) => p._id === productId,
-      );
-      if (found) setProduct(found);
+      const response = await axios(`/api/products/${productId}`);
+      if (response.data.product) setProduct(response.data.product);
       else toast.error("Product not found");
     } catch {
       toast.error("Failed to load product");
@@ -152,10 +156,13 @@ export default function ProductDetailPage() {
                   {/* Glass sheen */}
                   <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
                   {product.image ? (
-                    <img
-                      src={product.image}
+                    <Image
+                      src={optimizeImage(product.image!)}
                       alt={product.title}
-                      className="w-full h-full object-cover"
+                      fill
+                      priority
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover"
                     />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">

@@ -14,6 +14,7 @@ import {
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import riden from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "./context/cartContext";
@@ -210,14 +211,19 @@ export default function Home() {
         <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-500 to-red-700 opacity-0 group-hover:opacity-[0.13] blur-xl transition-opacity duration-500 z-0" />
 
         <div className="relative overflow-hidden aspect-[3/4]">
-          <img
-            src={
-              book.image ||
-              "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500&h=700&fit=crop"
-            }
-            alt={book.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition duration-700"
-          />
+          {book.image ? (
+            <Image
+              src={book.image}
+              alt={book.title}
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
+              className="object-cover group-hover:scale-105 transition duration-700"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-zinc-800">
+              <BookOpen className="w-12 h-12 text-zinc-700" />
+            </div>
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
           {index < 2 && (
             <div className="absolute top-3 left-3 z-20 px-2 py-0.5 bg-red-800/90 backdrop-blur-sm border border-red-600/30 rounded text-[10px] font-black text-red-100 tracking-widest uppercase">
