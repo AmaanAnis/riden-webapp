@@ -7,7 +7,7 @@ import {
   sendOrderConfirmationEmail,
   sendOwnerNotificationEmail,
 } from "@/app/lib/sendOrderEmails";
-import { broadcastOrderNotification } from "@/app/lib/adminConnections";
+// import { broadcastOrderNotification } from "@/app/lib/adminConnections";
 
 connect();
 
@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
       itemCount: products.length,
       createdAt: savedOrder.createdAt,
     };
-    broadcastOrderNotification(notificationData);
+    // broadcastOrderNotification(notificationData);
 
     const emailData = {
       orderId: savedOrder._id.toString(),
