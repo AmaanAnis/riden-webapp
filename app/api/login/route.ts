@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
     // Refresh token — long lived
     const refreshToken = jwt.sign(
-      { id: user._id },
+      { id: user._id, role: user.role },
       process.env.REFRESH_TOKEN_SECRET!,
       { expiresIn: "7d" },
     );
