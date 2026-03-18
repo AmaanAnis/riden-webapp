@@ -23,14 +23,6 @@ const userSchema = new mongoose.Schema(
     },
     forgotPasswordToken: String,
     forgotPasswordTokenExpiry: Date,
-    refreshToken: {
-      type: String,
-      default: null,
-    },
-    refreshTokenExpiry: {
-      type: Date,
-      default: null,
-    },
   },
   {
     timestamps: true,
