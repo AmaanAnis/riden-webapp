@@ -18,6 +18,7 @@ interface Stats {
   totalCategories: number;
   totalOrders: number;
   totalRevenue: number;
+  totalVideos: number;
 }
 
 export default function AdminDashboard() {
@@ -26,6 +27,7 @@ export default function AdminDashboard() {
     totalCategories: 0,
     totalOrders: 0,
     totalRevenue: 0,
+    totalVideos: 0,
   });
   const [loading, setLoading] = useState(true);
 
@@ -36,11 +38,13 @@ export default function AdminDashboard() {
   const fetchStats = async () => {
     try {
       setLoading(true);
-      const [productsRes, categoriesRes, ordersRes] = await Promise.all([
-        axios("/api/products"),
-        axios("/api/categories"),
-        axios("/api/orders"),
-      ]);
+      const [productsRes, categoriesRes, ordersRes, videosRes] =
+        await Promise.all([
+          axios("/api/products"),
+          axios("/api/categories"),
+          axios("/api/orders"),
+          axios("/api/videos"),
+        ]);
       const orders = ordersRes.data.orders || [];
       const activeOrders = orders.filter((o: any) => o.status !== "cancelled");
       const totalRevenue = activeOrders.reduce(
@@ -52,6 +56,7 @@ export default function AdminDashboard() {
         totalCategories: categoriesRes.data.categories?.length || 0,
         totalOrders: activeOrders.length,
         totalRevenue,
+        totalVideos: videosRes.data.total || videosRes.data.videos?.length || 0,
       });
     } catch (error) {
       console.error("Error fetching stats:", error);
@@ -89,97 +94,62 @@ export default function AdminDashboard() {
           </div>
         ) : (
           <>
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
-              {[
-                {
-                  icon: BookOpen,
-                  label: "Products",
-                  value: stats.totalProducts,
-                  gradient: "from-amber-300 to-amber-400",
-                },
-                {
-                  icon: Layers,
-                  label: "Categories",
-                  value: stats.totalCategories,
-                  gradient: "from-amber-300 to-red-400",
-                },
-                {
-                  icon: ShoppingBag,
-                  label: "Orders",
-                  value: stats.totalOrders,
-                  gradient: "from-amber-300 to-amber-400",
-                },
-                {
-                  icon: DollarSign,
-                  label: "Revenue",
-                  value: `Rs.${stats.totalRevenue.toFixed(2)}`,
-                  gradient: "from-amber-200 to-amber-400",
-                },
-              ].map((stat, i) => (
-                <div
-                  key={i}
-                  className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/20 rounded-2xl p-6 hover:border-amber-700/40 transition-all duration-300 ring-1 ring-inset ring-white/[0.03] overflow-hidden"
-                >
-                  {/* Glass sheen */}
-                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.03] to-transparent rounded-t-2xl pointer-events-none" />
-                  {/* Hover glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-red-800/0 group-hover:from-amber-500/5 group-hover:to-red-800/8 transition-all duration-500 rounded-2xl" />
-                  {/* Bottom holographic line */}
-                  <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-
-                  <div className="relative z-10 flex items-center gap-3 mb-4">
-                    <div className="p-2 bg-amber-400/8 border border-amber-400/15 rounded-xl group-hover:bg-amber-400/15 transition">
-                      <stat.icon className="w-5 h-5 text-amber-400" />
-                    </div>
-                    <h3 className="text-zinc-600 text-sm font-semibold">
-                      {stat.label}
-                    </h3>
-                  </div>
-                  <p
-                    className={`relative z-10 text-3xl font-black bg-gradient-to-r ${stat.gradient} bg-clip-text text-transparent`}
-                  >
-                    {stat.value}
+            {/* Revenue Banner */}
+            <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl p-5 mb-5 ring-1 ring-inset ring-white/[0.03] overflow-hidden flex items-center justify-between">
+              <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent" />
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-amber-400/8 border border-amber-400/15 rounded-xl">
+                  <DollarSign className="w-5 h-5 text-amber-400" />
+                </div>
+                <div>
+                  <p className="text-zinc-600 text-xs font-semibold">
+                    Total Revenue
                   </p>
                 </div>
-              ))}
-            </div>
-
-            {/* Quick Links */}
-            <div className="mb-6">
-              <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-4">
-                Quick Access
+              </div>
+              <p className="text-3xl font-black bg-gradient-to-r from-amber-200 to-amber-400 bg-clip-text text-transparent">
+                Rs.{stats.totalRevenue.toFixed(2)}
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+            {/* Nav Cards — click to manage */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {[
                 {
                   href: "/admin/products",
                   icon: BookOpen,
-                  title: "Manage Products",
-                  desc: "Add, edit, or delete books",
+                  label: "Products",
+                  value: stats.totalProducts,
+                  gradient: "from-amber-300 to-amber-400",
+                  desc: "Add, edit or delete books",
                 },
                 {
                   href: "/admin/categories",
                   icon: Layers,
-                  title: "Manage Categories",
+                  label: "Categories",
+                  value: stats.totalCategories,
+                  gradient: "from-amber-300 to-red-400",
                   desc: "Organize book genres",
                 },
                 {
                   href: "/admin/orders",
                   icon: ShoppingBag,
-                  title: "Manage Orders",
-                  desc: "View and update order status",
+                  label: "Orders",
+                  value: stats.totalOrders,
+                  gradient: "from-amber-300 to-amber-400",
+                  desc: "View and update orders",
                 },
                 {
                   href: "/admin/videos",
                   icon: Video,
-                  title: "Manage Videos",
-                  desc: "Upload and manage video content",
+                  label: "Videos",
+                  value: stats.totalVideos,
+                  gradient: "from-amber-300 to-amber-400",
+                  desc: "Upload and manage videos",
                 },
-              ].map((link, i) => (
-                <Link key={i} href={link.href}>
-                  <div className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/20 rounded-2xl p-6 hover:border-amber-700/40 transition-all duration-300 ring-1 ring-inset ring-white/[0.03] overflow-hidden cursor-pointer flex items-center justify-between">
+              ].map((stat, i) => (
+                <Link key={i} href={stat.href}>
+                  <div className="group relative bg-zinc-900/60 backdrop-blur-sm border border-red-900/20 rounded-2xl p-6 hover:border-amber-700/40 transition-all duration-300 ring-1 ring-inset ring-white/[0.03] overflow-hidden cursor-pointer">
                     {/* Glass sheen */}
                     <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.03] to-transparent rounded-t-2xl pointer-events-none" />
                     {/* Hover glow */}
@@ -187,20 +157,25 @@ export default function AdminDashboard() {
                     {/* Bottom holographic line */}
                     <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
 
-                    <div className="relative z-10 flex items-center gap-4">
-                      <div className="p-2.5 bg-amber-400/8 border border-amber-400/15 rounded-xl group-hover:bg-amber-400/15 transition flex-shrink-0">
-                        <link.icon className="w-6 h-6 text-amber-400" />
-                      </div>
-                      <div>
-                        <h3 className="font-bold text-amber-100 text-base group-hover:text-amber-300 transition">
-                          {link.title}
+                    <div className="relative z-10 flex items-center justify-between mb-4">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 bg-amber-400/8 border border-amber-400/15 rounded-xl group-hover:bg-amber-400/15 transition">
+                          <stat.icon className="w-5 h-5 text-amber-400" />
+                        </div>
+                        <h3 className="text-zinc-600 text-sm font-semibold group-hover:text-zinc-400 transition">
+                          {stat.label}
                         </h3>
-                        <p className="text-zinc-600 text-xs mt-0.5">
-                          {link.desc}
-                        </p>
                       </div>
+                      <ChevronRight className="w-4 h-4 text-zinc-700 group-hover:text-amber-400 transition" />
                     </div>
-                    <ChevronRight className="w-5 h-5 text-zinc-700 group-hover:text-amber-400 transition relative z-10 flex-shrink-0" />
+                    <p
+                      className={`relative z-10 text-3xl font-black bg-gradient-to-r ${stat.gradient} bg-clip-text text-transparent`}
+                    >
+                      {stat.value}
+                    </p>
+                    <p className="relative z-10 text-zinc-700 text-xs mt-1 group-hover:text-zinc-600 transition">
+                      {stat.desc}
+                    </p>
                   </div>
                 </Link>
               ))}
