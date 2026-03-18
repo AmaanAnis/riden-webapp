@@ -27,7 +27,6 @@ export default function AdminHeader() {
         <div className="flex items-center justify-between gap-4">
           {/* Brand + label */}
           <div className="flex items-center gap-4">
-            <div className="h-4 w-px bg-amber-900/40" />
             <p className="text-xs text-amber-600/70 font-bold uppercase tracking-widest">
               Admin Panel
             </p>
