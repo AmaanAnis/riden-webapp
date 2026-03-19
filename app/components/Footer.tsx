@@ -3,7 +3,7 @@ import Link from "next/link";
 const footerData = {
   brand: {
     name: "RidenBooks",
-    tagline: "Every page, a new world.",
+    tagline: "Every book, a new world.",
   },
   columns: [
     {
