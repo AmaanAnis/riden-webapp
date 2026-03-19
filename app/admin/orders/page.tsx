@@ -35,6 +35,7 @@ interface User {
 
 interface Order {
   _id: string;
+  order_number: number;
   user: User | null;
   products: OrderItem[];
   status: string;
@@ -96,7 +97,8 @@ export default function AdminOrdersPage() {
   const filteredOrders = orders.filter(
     (order) =>
       order._id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.user?.email.toLowerCase().includes(searchTerm.toLowerCase()),
+      order.user?.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      String(order.order_number).includes(searchTerm),
   );
 
   const getStatusColor = (status: string) => {
@@ -168,7 +170,7 @@ export default function AdminOrdersPage() {
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
             <input
               type="text"
-              placeholder="Search by Order ID or Email..."
+              placeholder="Search by Order #, ID or Email..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-11 pr-4 py-3 bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-xl text-white placeholder-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition text-sm"
@@ -198,9 +200,14 @@ export default function AdminOrdersPage() {
 
                 <div className="relative z-10 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-4">
                   <div className="flex-1">
-                    <h3 className="font-bold text-amber-100 text-lg group-hover:text-amber-300 transition">
-                      Order #{order._id.slice(-8).toUpperCase()}
-                    </h3>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-bold text-amber-100 text-lg group-hover:text-amber-300 transition">
+                        Order #{order.order_number}
+                      </h3>
+                      <span className="text-xs text-zinc-600 font-mono">
+                        Ref: {order._id.slice(-8).toUpperCase()}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-2 text-sm text-zinc-600 mt-1">
                       <Calendar className="w-3.5 h-3.5" />
                       {new Date(order.createdAt).toLocaleDateString("en-US", {
@@ -275,12 +282,14 @@ export default function AdminOrdersPage() {
                 <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-0.5">
                   Admin
                 </p>
-                <h2 className="text-xl font-black text-amber-100">
-                  Order Details
-                </h2>
-                <p className="text-xs text-zinc-600 mt-0.5">
-                  ID: {selectedOrder._id}
-                </p>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <h2 className="text-xl font-black text-amber-100">
+                    Order #{selectedOrder.order_number}
+                  </h2>
+                  <span className="text-xs text-zinc-600 font-mono bg-zinc-800/60 px-2 py-1 rounded-lg">
+                    Ref: {selectedOrder._id.slice(-8).toUpperCase()}
+                  </span>
+                </div>
               </div>
               <button
                 onClick={() => setSelectedOrder(null)}
