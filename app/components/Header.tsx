@@ -76,6 +76,13 @@ export default function Header() {
                 {item}
               </Link>
             ))}
+            <Link
+              key="Track your order"
+              href="/orders/track-order"
+              className="text-amber-100/60 hover:text-amber-300 font-medium transition text-sm tracking-wide"
+            >
+              Track your order
+            </Link>
           </nav>
 
           {/* Search */}
@@ -145,6 +152,13 @@ export default function Header() {
                 {item}
               </Link>
             ))}
+            <Link
+              key="Track your order"
+              href="/orders/track-order"
+              className="block py-2 px-3 text-amber-100/60 hover:text-amber-300 hover:bg-amber-400/5 rounded-lg transition text-sm"
+            >
+              Track your order
+            </Link>
           </nav>
         )}
       </div>
