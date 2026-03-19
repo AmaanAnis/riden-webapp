@@ -147,7 +147,7 @@ export default function OrderConfirmationPage() {
           </h1>
           <p className="text-amber-100/50 text-base mb-8 max-w-md mx-auto">
             Your order has been placed successfully. A confirmation email has
-            been sent to you with your order details.
+            been sent to you with your order details. Estimated delivery time is 5-7 business days.
           </p>
 
           {/* Order Number card */}

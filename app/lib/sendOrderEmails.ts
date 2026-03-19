@@ -58,7 +58,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                 <!-- Body -->
                 <div style="padding:32px;">
                     <p style="color:#d4a76a;font-size:15px;margin:0 0 6px;">Hi <strong style="color:#fde68a;">${data.customerName}</strong>,</p>
-                    <p style="color:#71717a;font-size:14px;margin:0 0 24px;">Your order has been placed successfully. You'll receive it within 5-7 business days!</p>
+                    <p style="color:#71717a;font-size:14px;margin:0 0 24px;">Your order has been placed successfully.</p>
 
                     <!-- Order Number Banner -->
                     <div style="background:linear-gradient(135deg,#1c0a00,#0f0a00);border:1px solid #78350f;border-radius:10px;padding:14px 20px;margin-bottom:20px;text-align:center;">
