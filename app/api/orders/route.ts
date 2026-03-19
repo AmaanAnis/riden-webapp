@@ -134,6 +134,26 @@ export async function POST(request: NextRequest) {
 
     const savedOrder = await newOrder.save();
 
+    // // After savedOrder is created for cash_on_delivery, create PostEx order and save tracking number
+    // if (paymentMethod === "cash_on_delivery") {
+    //   const postexResult = await createPostExOrder({
+    //     orderNumber: order_number,
+    //     customerName: shippingAddress.name,
+    //     customerPhone: shippingAddress.phone, // must be 03xxxxxxxxx format
+    //     deliveryAddress: shippingAddress.address,
+    //     city: shippingAddress.city,
+    //     totalAmount: calculatedTotal,
+    //     items: productsForOrder.length,
+    //   });
+
+    //   if (postexResult.success) {
+    //     // Save tracking number back to order
+    //     await Order.findByIdAndUpdate(savedOrder._id, {
+    //       postexTrackingNumber: postexResult.trackingNumber,
+    //     });
+    //   }
+    // }
+
     const populatedOrder = await Order.findById(savedOrder._id).populate({
       path: "products.product",
       model: "products",

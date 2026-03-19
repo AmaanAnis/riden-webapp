@@ -52,8 +52,12 @@ const orderSchema = new mongoose.Schema(
     paymentMethod: {
       type: String,
       enum: ["credit_card", "paypal", "cash_on_delivery"],
-      default: "credit_card",
+      default: "cash_on_delivery",
     },
+    // postexTrackingNumber: {
+    //   type: String,
+    //   default: null,
+    // },
   },
   { timestamps: true },
 );

@@ -83,6 +83,17 @@ export async function PUT(
       );
     }
 
+    // // Send status update email — fire and forget
+    // if (updatedOrder.shippingAddress?.email) {
+    //   sendOrderStatusUpdateEmail({
+    //     orderId: updatedOrder._id.toString(),
+    //     orderNumber: updatedOrder.order_number,
+    //     customerName: updatedOrder.shippingAddress.name,
+    //     customerEmail: updatedOrder.shippingAddress.email,
+    //     status,
+    //   }).catch((err) => console.error("Status email failed:", err));
+    // }
+
     return NextResponse.json(
       {
         message: "Order updated successfully",
