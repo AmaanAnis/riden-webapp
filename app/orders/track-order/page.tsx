@@ -237,12 +237,12 @@ export default function TrackOrderPage() {
                   <div
                     className="absolute top-5 left-[16.6%] h-0.5 bg-gradient-to-r from-amber-500 to-amber-400 transition-all duration-700"
                     style={{
-                      width:
+                      right:
                         config.step === 1
-                          ? "0%"
+                          ? "calc(100% - 16.6%)"
                           : config.step === 2
-                            ? "50%"
-                            : "100%",
+                            ? "33.4%"
+                            : "16.6%",
                     }}
                   />
                   {steps.map((step, i) => {
