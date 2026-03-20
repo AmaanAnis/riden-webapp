@@ -28,8 +28,15 @@ export function proxy(request: NextRequest) {
         return NextResponse.redirect(new URL("/", request.nextUrl));
       }
     } catch (error) {
-      // Token is invalid or expired - redirect to login
-      return NextResponse.redirect(new URL("/login", request.nextUrl));
+      // Token expired or invalid — clear it and redirect to login
+      const response = NextResponse.redirect(
+        new URL("/login", request.nextUrl),
+      );
+      response.cookies.set("token", "", {
+        httpOnly: true,
+        expires: new Date(0),
+      });
+      return response;
     }
   }
 
