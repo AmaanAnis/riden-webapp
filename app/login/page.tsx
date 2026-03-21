@@ -15,11 +15,15 @@ export default function LoginPage() {
   const onLogin = async () => {
     try {
       setLoading(true);
-      const response = await axios.post("/api/login", user);
-      toast.success("Login success");
+      await axios.post("/api/login", user);
+      toast.success("Login successful!");
       router.push("/admin");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(
+        error.response?.data?.error ||
+          error.response?.data?.message ||
+          "Login failed",
+      );
     } finally {
       setLoading(false);
     }
@@ -30,7 +34,7 @@ export default function LoginPage() {
   }, [user]);
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4 py-12 overflow-hidden">
+    <div className="min-h-screen bg-black flex items-center justify-center px-4 py-12 overflow-x-hidden">
       {/* Mouse-ambient background blobs */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-900/10 rounded-full blur-3xl" />
@@ -106,6 +110,12 @@ export default function LoginPage() {
                   value={(user as any)[f.field]}
                   onChange={(e) =>
                     setUser({ ...user, [f.field]: e.target.value })
+                  }
+                  onKeyDown={(e) =>
+                    e.key === "Enter" &&
+                    !buttonDisabled &&
+                    !loading &&
+                    onLogin()
                   }
                   placeholder={f.placeholder}
                   className="w-full px-4 py-3 bg-black/40 border border-amber-900/25 rounded-xl text-white placeholder-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition text-sm backdrop-blur-sm"
