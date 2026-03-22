@@ -367,7 +367,7 @@ export default function Home() {
 
           {/* Micro label */}
           <p className="text-center text-[10px] font-black tracking-[0.4em] text-zinc-500 uppercase mb-5">
-            Est. {new Date().getFullYear()} &nbsp;·&nbsp; Curated Books
+            Est. 2026 &nbsp;·&nbsp; Curated Books
             &nbsp;·&nbsp; Pakistan
           </p>
 
