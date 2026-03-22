@@ -18,6 +18,10 @@ export async function POST(request: NextRequest) {
   try {
     const { orderNumber, phone } = await request.json();
 
+    console.log(
+      `[TRACK ORDER] Order #${orderNumber} | Phone: ${phone} | ${new Date().toISOString()}`,
+    );
+
     if (!orderNumber || !phone) {
       return NextResponse.json(
         {
