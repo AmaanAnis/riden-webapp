@@ -12,7 +12,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import riden from "axios";
@@ -46,25 +46,11 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [email, setEmail] = useState("");
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [scrollY, setScrollY] = useState(0);
   const { addToCart } = useCart();
   const observer = useRef<IntersectionObserver | null>(null);
 
   const PRODUCTS_PER_PAGE = 8;
   const categoryIcons = [BookOpen, Book, Award, Sparkles];
-
-  useEffect(() => {
-    const handleMouseMove = (e: MouseEvent) =>
-      setMousePosition({ x: e.clientX, y: e.clientY });
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -197,9 +183,6 @@ export default function Home() {
       <div
         ref={refProp}
         className="group relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/30 rounded-2xl overflow-hidden hover:border-amber-500/70 transition-all duration-500 ring-1 ring-inset ring-white/[0.04] shadow-xl shadow-black/60"
-        style={{
-          transform: `translateY(${Math.sin((scrollY + index * 120) * 0.002) * 6}px)`,
-        }}
       >
         {/* Glass sheen */}
         <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-b from-white/[0.05] to-transparent pointer-events-none z-10" />
@@ -216,6 +199,7 @@ export default function Home() {
               src={book.image}
               alt={book.title}
               fill
+              priority={index < 4}
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 20vw"
               className="object-cover group-hover:scale-105 transition duration-700"
             />
@@ -318,17 +302,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
-      {/* ── Mouse radial glow ── */}
-      <div
-        className="fixed inset-0 pointer-events-none z-0"
-        style={{
-          background: `radial-gradient(700px circle at ${mousePosition.x}px ${mousePosition.y}px,
-            rgba(251,191,36,0.15),
-            rgba(185,28,28,0.10),
-            transparent 65%)`,
-        }}
-      />
-
       {/* ── Static ambient blobs ── */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-red-900/35 rounded-full blur-[120px]" />
@@ -367,8 +340,7 @@ export default function Home() {
 
           {/* Micro label */}
           <p className="text-center text-[10px] font-black tracking-[0.4em] text-zinc-500 uppercase mb-5">
-            Est. 2026 &nbsp;·&nbsp; Curated Books
-            &nbsp;·&nbsp; Pakistan
+            Est. 2026 &nbsp;·&nbsp; Curated Books &nbsp;·&nbsp; Pakistan
           </p>
 
           {/* Giant headline */}
@@ -497,12 +469,7 @@ export default function Home() {
                     href={`/categories/${category._id}`}
                     className="group"
                   >
-                    <div
-                      className="relative p-7 rounded-2xl border border-zinc-700/80 bg-zinc-900/60 backdrop-blur-md hover:border-amber-600/60 transition-all duration-500 h-full flex flex-col items-center justify-center text-center overflow-hidden"
-                      style={{
-                        transform: `translateY(${Math.sin((scrollY + index * 80) * 0.003) * 4}px)`,
-                      }}
-                    >
+                    <div className="relative p-7 rounded-2xl border border-zinc-700/80 bg-zinc-900/60 backdrop-blur-md hover:border-amber-600/60 transition-all duration-500 h-full flex flex-col items-center justify-center text-center overflow-hidden">
                       <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.02] to-transparent rounded-t-2xl pointer-events-none" />
                       <div className="absolute inset-0 bg-gradient-to-br from-amber-500/0 to-red-800/0 group-hover:from-amber-500/5 group-hover:to-red-800/6 transition-all duration-500 rounded-2xl" />
                       <div className="absolute bottom-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-600/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
