@@ -46,11 +46,37 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [email, setEmail] = useState("");
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [isDesktop, setIsDesktop] = useState(false);
   const { addToCart } = useCart();
   const observer = useRef<IntersectionObserver | null>(null);
 
   const PRODUCTS_PER_PAGE = 8;
   const categoryIcons = [BookOpen, Book, Award, Sparkles];
+
+  // Cursor glow — desktop only, no mobile overhead
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: fine)");
+    setIsDesktop(mq.matches);
+    if (!mq.matches) return; // skip on touch devices
+
+    const handleMouseMove = (e: MouseEvent) =>
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
+
+  // Cursor glow — desktop only, no mobile overhead
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: fine)");
+    setIsDesktop(mq.matches);
+    if (!mq.matches) return;
+
+    const handleMouseMove = (e: MouseEvent) =>
+      setMousePosition({ x: e.clientX, y: e.clientY });
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    return () => window.removeEventListener("mousemove", handleMouseMove);
+  }, []);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -302,6 +328,19 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-black text-white overflow-hidden">
+      {/* ── Cursor glow — desktop only ── */}
+      {isDesktop && (
+        <div
+          className="fixed inset-0 pointer-events-none z-0"
+          style={{
+            background: `radial-gradient(700px circle at ${mousePosition.x}px ${mousePosition.y}px,
+              rgba(251,191,36,0.15),
+              rgba(185,28,28,0.10),
+              transparent 65%)`,
+          }}
+        />
+      )}
+
       {/* ── Static ambient blobs ── */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div className="absolute top-0 left-1/4 w-[600px] h-[400px] bg-red-900/35 rounded-full blur-[120px]" />
