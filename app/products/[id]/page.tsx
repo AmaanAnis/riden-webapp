@@ -152,24 +152,26 @@ export default function ProductDetailPage() {
               <div className="relative w-full max-w-md">
                 {/* Ambient glow behind book */}
                 <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 to-amber-800/10 rounded-2xl blur-2xl scale-95" />
-                <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl overflow-hidden aspect-[3/4] ring-1 ring-inset ring-white/[0.04]">
+                <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl overflow-hidden ring-1 ring-inset ring-white/[0.04]">
                   {/* Glass sheen */}
-                  <div className="absolute top-0 left-0 w-full h-1/2 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
+                  <div className="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
                   {product.image ? (
                     <Image
                       src={optimizeImage(product.image!)}
                       alt={product.title}
-                      fill
-                      priority
+                      width={0}
+                      height={0}
                       sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover"
+                      priority
+                      className="w-full h-auto object-contain"
+                      style={{ width: "100%", height: "auto" }}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center">
+                    <div className="aspect-[3/4] flex items-center justify-center">
                       <BookOpen className="w-24 h-24 text-zinc-800" />
                     </div>
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                  <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
                   <button
                     onClick={() => {
                       setIsFavorite(!isFavorite);
