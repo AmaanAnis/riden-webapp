@@ -69,6 +69,10 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { cartItems, totalAmount, shippingAddress, paymentMethod } = body;
 
+    console.log(
+      `[ORDER] Name: ${shippingAddress?.name} | Email: ${shippingAddress?.email} | Items: ${cartItems?.length} | Total: Rs.${totalAmount} | Payment: ${paymentMethod} | ${new Date().toISOString()}`,
+    );
+
     if (!cartItems || cartItems.length === 0) {
       return NextResponse.json(
         { message: "Cart is empty", success: false },
@@ -185,10 +189,14 @@ export async function POST(request: NextRequest) {
       paymentMethod,
     };
 
-    Promise.all([
-      sendOrderConfirmationEmail(emailData),
-      sendOwnerNotificationEmail(emailData),
-    ]).catch((err) => console.error("Email sending failed:", err));
+    try {
+      await Promise.all([
+        sendOrderConfirmationEmail(emailData),
+        sendOwnerNotificationEmail(emailData),
+      ]);
+    } catch (err) {
+      console.error("Email sending failed:", err);
+    }
 
     const response = NextResponse.json(
       {
