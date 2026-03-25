@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connect } from "@/app/dbConfig/dbConfig";
 import Order from "@/app/models/orderModel";
+import "@/app/models/userModel";
 import jwt from "jsonwebtoken";
 
 connect();
@@ -71,7 +72,7 @@ export async function PUT(
     const updatedOrder = await Order.findByIdAndUpdate(
       id,
       { $set: { status } },
-      { new: true },
+      { returnDocument: "after" },
     )
       .populate({ path: "products.product", model: "products" })
       .populate("user");
