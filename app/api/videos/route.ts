@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connect } from "@/app/dbConfig/dbConfig";
 import Video from "@/app/models/videoModel";
 import jwt from "jsonwebtoken";
-
+connect()
 // GET all videos with pagination (for infinite scroll)
 export async function GET(request: NextRequest) {
     try {
