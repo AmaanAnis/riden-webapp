@@ -1,10 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 
+// Safe JSON parse — returns empty array on malformed cookie
+function safeParseCart(value: string | undefined): any[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function GET(request: NextRequest) {
   try {
-    // Get cart from cookies
     const cartCookie = request.cookies.get("cart")?.value;
-    const cart = cartCookie ? JSON.parse(cartCookie) : [];
+    const cart = safeParseCart(cartCookie);
 
     return NextResponse.json(
       {
@@ -44,9 +54,8 @@ export async function POST(request: NextRequest) {
       `[ADD TO CART] "${title}" | ID: ${productId} | Price: Rs.${price} | Qty: ${quantity} | ${new Date().toISOString()}`,
     );
 
-    // Get existing cart
     const cartCookie = request.cookies.get("cart")?.value;
-    let cart = cartCookie ? JSON.parse(cartCookie) : [];
+    let cart = safeParseCart(cartCookie);
 
     // Check if product already in cart
     const existingItem = cart.find((item: any) => item.productId === productId);
@@ -103,7 +112,7 @@ export async function PUT(request: NextRequest) {
     const { productId, quantity } = body;
 
     const cartCookie = request.cookies.get("cart")?.value;
-    let cart = cartCookie ? JSON.parse(cartCookie) : [];
+    let cart = safeParseCart(cartCookie);
 
     // Update quantity
     const item = cart.find((item: any) => item.productId === productId);
@@ -149,7 +158,7 @@ export async function DELETE(request: NextRequest) {
     const productId = searchParams.get("productId");
 
     const cartCookie = request.cookies.get("cart")?.value;
-    let cart = cartCookie ? JSON.parse(cartCookie) : [];
+    let cart = safeParseCart(cartCookie);
 
     if (productId) {
       // Remove specific item
