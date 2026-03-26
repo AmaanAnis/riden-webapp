@@ -189,7 +189,7 @@ export default function OrderConfirmationPage() {
                     <span className="text-amber-100/60 font-semibold">
                       Internal Ref
                     </span>{" "}
-                    is our system's unique database ID — only needed if there's
+                    is our system's unique ID — only needed if there's
                     a technical issue.
                   </p>
                 )}
