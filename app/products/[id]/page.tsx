@@ -29,7 +29,7 @@ interface Product {
 // Optimize Cloudinary images — serve WebP at reduced size for faster mobile loads
 function optimizeImage(url: string): string {
   if (!url || !url.includes("cloudinary.com")) return url;
-  return url.replace("/upload/", "/upload/f_auto,q_auto,w_600/");
+  return url.replace("/upload/", "/upload/f_auto,q_auto,w_800/");
 }
 
 export default function ProductDetailPage() {
@@ -156,14 +156,20 @@ export default function ProductDetailPage() {
                   {/* Glass sheen */}
                   <div className="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-white/[0.04] to-transparent pointer-events-none z-10" />
                   {product.image ? (
-                    <div className="relative aspect-[3/4]">
+                    // Instead of width={0} height={0} — use a min-height placeholder
+                    <div
+                      className="relative w-full"
+                      style={{ minHeight: "400px" }}
+                    >
                       <Image
                         src={optimizeImage(product.image!)}
                         alt={product.title}
-                        fill
-                        priority
+                        width={0}
+                        height={0}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-contain"
+                        priority
+                        className="w-full h-auto object-contain"
+                        style={{ width: "100%", height: "auto" }}
                       />
                     </div>
                   ) : (
