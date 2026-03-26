@@ -40,6 +40,15 @@ export default function CheckoutPage() {
       "Mirpur Khas",
       "Kotri",
       "Nawabshah",
+      "Jacobabad",
+      "Shikarpur",
+      "Khairpur",
+      "Dadu",
+      "Thatta",
+      "Badin",
+      "Tando Adam",
+      "Tando Allahyar",
+      "Sanghar",
     ],
     Punjab: [
       "Lahore",
@@ -62,11 +71,51 @@ export default function CheckoutPage() {
       "Chiniot",
       "Khanpur",
       "Hafizabad",
+      "Burewala",
+      "Jhelum",
+      "Mandi Bahauddin",
+      "Vehari",
+      "Layyah",
+      "Chakwal",
+      "Attock",
+      "Mianwali",
+      "Bhakkar",
+      "Muzaffargarh",
     ],
-    "Khyber Pakhtunkhwa": ["Peshawar", "Mardan", "Mingora", "Abbottabad"],
-    Balochistan: ["Quetta"],
-    "Gilgit-Baltistan": [],
-    "Azad Kashmir": [],
+    "Khyber Pakhtunkhwa": [
+      "Peshawar",
+      "Mardan",
+      "Mingora",
+      "Abbottabad",
+      "Kohat",
+      "Bannu",
+      "Dera Ismail Khan",
+      "Swabi",
+      "Nowshera",
+      "Chitral",
+      "Haripur",
+      "Mansehra",
+      "Charsadda",
+    ],
+    Balochistan: [
+      "Quetta",
+      "Gwadar",
+      "Turbat",
+      "Khuzdar",
+      "Chaman",
+      "Zhob",
+      "Loralai",
+    ],
+    "Gilgit-Baltistan": ["Gilgit", "Skardu", "Hunza", "Diamer", "Ghizer"],
+    "Azad Kashmir": [
+      "Muzaffarabad",
+      "Mirpur",
+      "Bhimber",
+      "Kotli",
+      "Rawalakot",
+      "Bagh",
+      "Haveli",
+    ],
     "Islamabad Capital Territory": ["Islamabad"],
   };
 
@@ -386,11 +435,19 @@ export default function CheckoutPage() {
                 <div className="flex justify-between text-sm text-zinc-500">
                   <span>Shipping</span>
                   <div className="text-right">
-                    <span className={hasFreeShippingItem ? "text-green-400 font-semibold" : "text-amber-100/70"}>
+                    <span
+                      className={
+                        hasFreeShippingItem
+                          ? "text-green-400 font-semibold"
+                          : "text-amber-100/70"
+                      }
+                    >
                       Rs.{SHIPPING_FEE.toFixed(2)}
                     </span>
                     {hasFreeShippingItem && (
-                      <p className="text-xs text-green-400/70 mt-1">✓ Free shipping applied</p>
+                      <p className="text-xs text-green-400/70 mt-1">
+                        ✓ Free shipping applied
+                      </p>
                     )}
                   </div>
                 </div>
