@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connect } from "@/app/dbConfig/dbConfig";
 import Order from "@/app/models/orderModel";
+import "@/app/models/productModel";
 import "@/app/models/userModel";
 import jwt from "jsonwebtoken";
 
