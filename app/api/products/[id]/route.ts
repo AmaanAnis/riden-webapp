@@ -62,7 +62,7 @@ export async function PUT(
     }
 
     const updatedProduct = await Product.findByIdAndUpdate(id, body, {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }).populate("category");
 
