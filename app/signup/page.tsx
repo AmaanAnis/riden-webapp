@@ -23,7 +23,7 @@ export default function SignupPage() {
       toast.success("Account created successfully!");
       router.push("/login");
     } catch (error: any) {
-      toast.error(error.response?.data?.message || error.message);
+      toast.error(error.response?.data?.message || "Failed to create account");
     } finally {
       setLoading(false);
     }
@@ -119,6 +119,12 @@ export default function SignupPage() {
                   value={(user as any)[f.field]}
                   onChange={(e) =>
                     setUser({ ...user, [f.field]: e.target.value })
+                  }
+                  onKeyDown={(e) =>
+                    e.key === "Enter" &&
+                    !buttonDisabled &&
+                    !loading &&
+                    onSignup()
                   }
                   placeholder={f.placeholder}
                   className="w-full px-4 py-3 bg-black/40 border border-amber-900/25 rounded-xl text-white placeholder-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500/30 transition text-sm backdrop-blur-sm"
