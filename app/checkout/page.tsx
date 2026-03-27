@@ -158,29 +158,28 @@ export default function CheckoutPage() {
   };
 
   const validateForm = () => {
-    const requiredFields = [
-      "name",
-      "address",
-      "phone",
-      "email",
-      "city",
-      "state",
-      "country",
-    ];
-    for (const field of requiredFields) {
-      if (!formData[field as keyof typeof formData]) {
-        toast.error(`Please fill in ${field}`);
-        return false;
-      }
+    if (!formData.name.trim()) {
+      toast.error("Please enter your name");
+      return false;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      toast.error("Invalid email address");
+    if (!formData.phone.trim()) {
+      toast.error("Please enter your phone number");
       return false;
     }
     if (!/^03\d{9}$/.test(formData.phone)) {
-      toast.error(
-        "Invalid Pakistani phone number. Must be 11 digits starting with 03",
-      );
+      toast.error("Enter a valid number: 03XXXXXXXXX");
+      return false;
+    }
+    if (!formData.address.trim()) {
+      toast.error("Please enter your address");
+      return false;
+    }
+    if (!formData.state) {
+      toast.error("Please select your province");
+      return false;
+    }
+    if (!formData.city) {
+      toast.error("Please select your city");
       return false;
     }
     return true;
@@ -354,13 +353,21 @@ export default function CheckoutPage() {
                   placeholder="Full Name"
                   className={inputClass}
                 />
-                <input
-                  name="address"
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  placeholder="Street Address"
-                  className={inputClass}
-                />
+                <div>
+                  <textarea
+                    name="address"
+                    value={formData.address}
+                    onChange={(e) =>
+                      setFormData({ ...formData, address: e.target.value })
+                    }
+                    placeholder="Full Address — House no., Street, Area&#10;e.g. B-45 Block 5, Gulshan-e-Iqbal, near Imtiaz Store"
+                    rows={3}
+                    className={`${inputClass} resize-none`}
+                  />
+                  <p className="text-zinc-700 text-xs mt-1 ml-1">
+                    Include house number + area for faster delivery
+                  </p>
+                </div>
                 <input
                   type="tel"
                   name="phone"
