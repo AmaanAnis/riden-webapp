@@ -15,7 +15,7 @@ import {
 import { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import riden from "axios";
+import axios from "axios";
 import { toast } from "react-hot-toast";
 import { useCart } from "./context/cartContext";
 
@@ -81,9 +81,9 @@ export default function Home() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const categoriesResponse = await riden("/api/categories");
+        const categoriesResponse = await axios("/api/categories");
         setCategories(categoriesResponse.data.categories.slice(0, 4) || []);
-        const productsResponse = await riden("/api/products");
+        const productsResponse = await axios("/api/products");
         const products = productsResponse.data.products || [];
         const sortedProducts = [...products].sort(
           (a, b) =>
