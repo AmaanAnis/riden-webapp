@@ -41,6 +41,7 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [isAdded, setIsAdded] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
 
   useEffect(() => {
@@ -61,7 +62,8 @@ export default function ProductDetailPage() {
   };
 
   const handleAddToCart = async () => {
-    if (!product) return;
+    if (!product || isAdding) return;
+    setIsAdding(true);
     try {
       await addToCart({
         productId: product._id,
@@ -91,6 +93,8 @@ export default function ProductDetailPage() {
       }
     } catch {
       toast.error("Failed to add to cart");
+    } finally {
+      setIsAdding(false);
     }
   };
 

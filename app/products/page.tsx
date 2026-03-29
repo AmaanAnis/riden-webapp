@@ -29,6 +29,7 @@ function ProductsContent() {
     "newest",
   );
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [addingId, setAddingId] = useState<string | null>(null);
 
   const searchParams = useSearchParams();
   const { addToCart } = useCart();
@@ -56,27 +57,35 @@ function ProductsContent() {
     }
   };
 
-  const handleAddToCart = (product: Product) => {
-    addToCart({
-      productId: product._id,
-      title: product.title,
-      price: product.price,
-      quantity: 1,
-      image: product.image,
-      author: product.author,
-      freeShipping: product.freeShipping,
-    });
-    toast.success("Added to cart!");
-    // Meta Pixel — AddToCart
-    if (typeof window !== "undefined" && (window as any).fbq) {
-      (window as any).fbq("track", "AddToCart", {
-        value: product.price,
-        currency: "PKR",
-        content_ids: [product._id],
-        content_name: product.title,
-        content_type: "product",
-        num_items: 1,
+  const handleAddToCart = async (product: Product) => {
+    if (addingId === product._id) return;
+    setAddingId(product._id);
+    try {
+      await addToCart({
+        productId: product._id,
+        title: product.title,
+        price: product.price,
+        quantity: 1,
+        image: product.image,
+        author: product.author,
+        freeShipping: product.freeShipping,
       });
+      toast.success("Added to cart!");
+      // Meta Pixel — AddToCart
+      if (typeof window !== "undefined" && (window as any).fbq) {
+        (window as any).fbq("track", "AddToCart", {
+          value: product.price,
+          currency: "PKR",
+          content_ids: [product._id],
+          content_name: product.title,
+          content_type: "product",
+          num_items: 1,
+        });
+      }
+    } catch {
+      toast.error("Failed to add to cart");
+    } finally {
+      setAddingId(null);
     }
   };
 
