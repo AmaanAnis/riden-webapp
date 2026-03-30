@@ -32,7 +32,7 @@ const orderSchema = new mongoose.Schema(
     // Status moved to order level — all items ship together as one package
     status: {
       type: String,
-      enum: ["pending", "shipped", "delivered", "cancelled"],
+      enum: ["pending", "shipped", "delivered", "cancelled", "returned"],
       default: "pending",
     },
     totalAmount: {

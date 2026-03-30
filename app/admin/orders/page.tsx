@@ -13,6 +13,7 @@ import {
   MapPin,
   Search,
   Calendar,
+  RotateCcw,
 } from "lucide-react";
 import AdminHeader from "@/app/components/AdminHeader";
 
@@ -111,6 +112,8 @@ export default function AdminOrdersPage() {
         return "bg-green-500/10 text-green-400 border-green-500/20";
       case "cancelled":
         return "bg-red-500/10 text-red-400 border-red-500/20";
+      case "returned":
+        return "bg-orange-500/10 text-orange-400 border-orange-500/20";
       default:
         return "bg-zinc-800/50 text-amber-100/40 border-amber-900/20";
     }
@@ -126,6 +129,8 @@ export default function AdminOrdersPage() {
         return "ring-green-500/50";
       case "cancelled":
         return "ring-red-500/50";
+      case "returned":
+        return "ring-orange-500/50";
       default:
         return "ring-amber-500/20";
     }
@@ -417,6 +422,7 @@ export default function AdminOrdersPage() {
                     { id: "shipped", icon: Truck, label: "Shipped" },
                     { id: "delivered", icon: CheckCircle, label: "Delivered" },
                     { id: "cancelled", icon: XCircle, label: "Cancelled" },
+                    { id: "returned", icon: RotateCcw, label: "Returned" },
                   ].map((status) => {
                     const isActive = selectedOrder.status === status.id;
                     return (

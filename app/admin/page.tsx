@@ -46,7 +46,7 @@ export default function AdminDashboard() {
           axios("/api/videos"),
         ]);
       const orders = ordersRes.data.orders || [];
-      const activeOrders = orders.filter((o: any) => o.status !== "cancelled");
+      const activeOrders = orders.filter((o: any) => o.status !== "cancelled" && o.status !== "returned");
       const totalRevenue = activeOrders.reduce(
         (sum: number, order: any) => sum + (order.totalAmount || 0),
         0,
