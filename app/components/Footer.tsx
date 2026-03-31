@@ -27,7 +27,7 @@ const footerData = {
       links: [
         { label: "Contact Us", href: "/contact" },
         { label: "Shipping Info", href: "/shipping" },
-        { label: "Returns", href: "/returns" },
+        { label: "Policy", href: "/policy" },
       ],
     },
     {
