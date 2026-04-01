@@ -92,83 +92,94 @@ export default function PolicyPage() {
           </div>
         </div>
 
-        {/* Returns */}
-        <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl overflow-hidden ring-1 ring-inset ring-white/[0.03]">
-          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/20 to-transparent" />
+        {/* Our Guarantee */}
+        <div className="relative bg-green-900/10 border border-green-700/25 rounded-2xl overflow-hidden ring-1 ring-inset ring-white/[0.03]">
+          <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-green-400/20 to-transparent" />
           <div className="p-6">
-            <h2 className="flex items-center gap-2 text-xl font-black text-amber-100 mb-5">
-              <RotateCcw className="w-5 h-5 text-amber-400" />
-              Returns
+            <h2 className="flex items-center gap-2 text-xl font-black text-amber-100 mb-2">
+              <CheckCircle className="w-5 h-5 text-green-400" />
+              Our Guarantee — No Returns Needed
             </h2>
-
-            <p className="text-zinc-500 text-sm mb-5">
-              We accept returns only in the following cases:
+            <p className="text-zinc-400 text-sm mb-5 leading-relaxed">
+              We believe you should never have to go through the hassle of
+              returning a parcel. If something is wrong with your order, we fix
+              it — simply and fairly.
             </p>
-
-            <div className="space-y-3 mb-6">
+            <div className="space-y-4">
               {[
-                { ok: true, text: "You received a damaged or defective book" },
                 {
-                  ok: true,
-                  text: "You received the wrong book (different from what you ordered)",
+                  icon: "wrong",
+                  title: "Received a different book?",
+                  desc: "We will send you the correct book free of charge. You can keep the different one as well — no return required.",
                 },
-                { ok: false, text: "Change of mind or no longer needed" },
-                { ok: false, text: "You disliked the content of the book" },
-                { ok: false, text: "Ordered by mistake after dispatch" },
+                {
+                  icon: "missing",
+                  title: "Received fewer books than ordered?",
+                  desc: "We will dispatch the missing book(s) to you immediately at no cost. No need to return anything.",
+                },
+                {
+                  icon: "damaged",
+                  title: "Received a damaged book?",
+                  desc: "We will send you a replacement copy free of charge. You do not need to return the damaged one.",
+                },
               ].map((item, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  {item.ok ? (
-                    <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0 mt-0.5" />
-                  ) : (
-                    <XCircle className="w-4 h-4 text-red-400/70 flex-shrink-0 mt-0.5" />
-                  )}
-                  <p
-                    className={`text-sm ${item.ok ? "text-amber-100" : "text-zinc-600"}`}
-                  >
-                    {item.text}
-                  </p>
+                <div key={i} className="flex gap-3 bg-black/20 rounded-xl p-4">
+                  <div className="w-8 h-8 rounded-full bg-green-900/30 border border-green-700/30 flex items-center justify-center flex-shrink-0 mt-0.5">
+                    {item.icon === "wrong" && (
+                      <RotateCcw className="w-4 h-4 text-green-400" />
+                    )}
+                    {item.icon === "missing" && (
+                      <Package className="w-4 h-4 text-green-400" />
+                    )}
+                    {item.icon === "damaged" && (
+                      <Shield className="w-4 h-4 text-green-400" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-amber-100 text-sm font-semibold mb-1">
+                      {item.title}
+                    </p>
+                    <p className="text-zinc-400 text-sm leading-relaxed">
+                      {item.desc}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
-
-            <div className="bg-black/30 border border-amber-900/15 rounded-xl p-4">
+            <div className="mt-5 bg-black/30 border border-amber-900/15 rounded-xl p-4">
               <p className="text-xs font-bold tracking-widest text-amber-700 uppercase mb-2">
-                Return window
+                How to claim
               </p>
-              <p className="text-zinc-400 text-sm">
-                Return requests must be made within{" "}
+              <p className="text-zinc-400 text-sm leading-relaxed">
+                Contact us on WhatsApp within{" "}
                 <span className="text-amber-400 font-semibold">48 hours</span>{" "}
-                of delivery. Contact us on WhatsApp with your order number and a
-                photo of the item.
+                of delivery with your order number and a photo. We will resolve
+                it the same day.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Exchanges */}
+        {/* What we do not cover */}
         <div className="relative bg-zinc-900/60 backdrop-blur-sm border border-amber-900/20 rounded-2xl overflow-hidden ring-1 ring-inset ring-white/[0.03]">
           <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-amber-400/20 to-transparent" />
           <div className="p-6">
             <h2 className="flex items-center gap-2 text-xl font-black text-amber-100 mb-5">
-              <Package className="w-5 h-5 text-amber-400" />
-              Exchanges
+              <XCircle className="w-5 h-5 text-red-400" />
+              What We Do Not Cover
             </h2>
-            <div className="space-y-4 text-sm text-zinc-400 leading-relaxed">
-              <p>
-                Exchanges are only offered when we sent you the{" "}
-                <span className="text-amber-100">wrong item</span>. We do not
-                offer exchanges for correct items that you no longer want.
-              </p>
-              <p>
-                If your exchange is approved, we will arrange a pickup of the
-                original item and dispatch the correct one at{" "}
-                <span className="text-amber-100">no extra cost</span>.
-              </p>
-              <p>
-                Exchanged items must be in their{" "}
-                <span className="text-amber-100">original condition</span> —
-                unread, unmarked, and in original packaging if applicable.
-              </p>
+            <div className="space-y-3">
+              {[
+                "Change of mind or no longer needed",
+                "You disliked the content of the book",
+                "Ordered by mistake after dispatch",
+                "Minor wear from normal handling during delivery",
+              ].map((text, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <XCircle className="w-4 h-4 text-red-400/60 flex-shrink-0 mt-0.5" />
+                  <p className="text-zinc-600 text-sm">{text}</p>
+                </div>
+              ))}
             </div>
           </div>
         </div>
