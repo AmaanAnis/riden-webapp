@@ -13,6 +13,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useCart } from "../context/cartContext";
+import { SHIPPING_FEE } from "../lib/constants";
 
 export default function CheckoutPage() {
   const { cart, removeFromCart, updateQuantity, cartTotal, clearCart } =
@@ -122,8 +123,8 @@ export default function CheckoutPage() {
   const subTotal = cartTotal;
   // Check if any item has free shipping - if all items have free shipping, shipping is free
   const hasFreeShippingItem = cart.some((item) => item.freeShipping);
-  const SHIPPING_FEE = hasFreeShippingItem ? 0 : 200;
-  const grandTotal = cartTotal + SHIPPING_FEE;
+  const shippingFee = hasFreeShippingItem ? 0 : SHIPPING_FEE;
+  const grandTotal = cartTotal + shippingFee;
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
@@ -449,7 +450,7 @@ export default function CheckoutPage() {
                           : "text-amber-100/70"
                       }
                     >
-                      Rs.{SHIPPING_FEE.toFixed(2)}
+                      Rs.{shippingFee.toFixed(2)}
                     </span>
                     {hasFreeShippingItem && (
                       <p className="text-xs text-green-400/70 mt-1">

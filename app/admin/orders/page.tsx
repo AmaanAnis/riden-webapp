@@ -16,6 +16,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import AdminHeader from "@/app/components/AdminHeader";
+import { SHIPPING_FEE } from "@/app/lib/constants";
 
 interface OrderItem {
   product: {
@@ -140,7 +141,7 @@ export default function AdminOrdersPage() {
     const hasFreeShippingItem = order.products.some(
       (item) => item.product?.freeShipping,
     );
-    return hasFreeShippingItem ? 0 : 200;
+    return hasFreeShippingItem ? 0 : SHIPPING_FEE;
   };
 
   return (

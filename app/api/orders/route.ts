@@ -7,6 +7,7 @@ import {
   sendOrderConfirmationEmail,
   sendOwnerNotificationEmail,
 } from "@/app/lib/sendOrderEmails";
+import { SHIPPING_FEE } from "@/app/lib/constants";
 
 connect();
 
@@ -94,11 +95,11 @@ export async function POST(request: NextRequest) {
     );
 
     const hasFreeShippingItem = products.some((p) => p.freeShipping);
-    const SHIPPING_FEE = hasFreeShippingItem ? 0 : 200;
+    const shippingFee = hasFreeShippingItem ? 0 : SHIPPING_FEE;
     const productsTotal = Number(
       products.reduce((sum, p) => sum + p.totalPrice, 0).toFixed(2),
     );
-    const calculatedTotal = Number((productsTotal + SHIPPING_FEE).toFixed(2));
+    const calculatedTotal = Number((productsTotal + shippingFee).toFixed(2));
 
     if (calculatedTotal !== Number(totalAmount.toFixed(2))) {
       throw new Error("Total amount mismatch");
