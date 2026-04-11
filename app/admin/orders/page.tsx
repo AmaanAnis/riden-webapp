@@ -96,12 +96,16 @@ export default function AdminOrdersPage() {
     }
   };
 
-  const filteredOrders = orders.filter(
-    (order) =>
-      order._id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      order.user?.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      String(order.order_number).includes(searchTerm),
-  );
+  const filteredOrders = orders.filter((order) => {
+    const term = searchTerm.toLowerCase();
+    return (
+      (order._id?.toLowerCase() ?? "").includes(term) ||
+      (order.user?.email?.toLowerCase() ?? "").includes(term) ||
+      (order.shippingAddress?.name?.toLowerCase() ?? "").includes(term) ||
+      (order.shippingAddress?.phone ?? "").includes(searchTerm) ||
+      String(order.order_number ?? "").includes(searchTerm)
+    );
+  });
 
   const getStatusColor = (status: string) => {
     switch (status) {
