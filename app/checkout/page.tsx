@@ -8,7 +8,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -30,203 +30,20 @@ export default function CheckoutPage() {
     country: "Pakistan",
     paymentMethod: "cash_on_delivery",
   });
-  const [availableCities, setAvailableCities] = useState<string[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [citiesLoading, setCitiesLoading] = useState(true);
 
-  const provinceCities: { [key: string]: string[] } = {
-    "Islamabad Capital Territory": ["Islamabad"],
-    Punjab: [
-      "Lahore",
-      "Rawalpindi",
-      "Faisalabad",
-      "Multan",
-      "Sialkot",
-      "Gujranwala",
-      "Bahawalpur",
-      "Sargodha",
-      "Sheikhupura",
-      "Rahim Yar Khan",
-      "Jhang",
-      "Dera Ghazi Khan",
-      "Gujrat",
-      "Sahiwal",
-      "Wah Cantonment",
-      "Kasur",
-      "Okara",
-      "Chiniot",
-      "Khanpur",
-      "Hafizabad",
-      "Burewala",
-      "Jhelum",
-      "Mandi Bahauddin",
-      "Vehari",
-      "Layyah",
-      "Chakwal",
-      "Attock",
-      "Kamra",
-      "Hazro",
-      "Pindi Gheb",
-      "Fatehjang",
-      "Mianwali",
-      "Bhakkar",
-      "Muzaffargarh",
-      "Pakpattan",
-      "Khushab",
-      "Narowal",
-      "Toba Tek Singh",
-      "Nankana Sahib",
-      "Khanewal",
-      "Lodhran",
-      "Bahawalnagar",
-      "Rajanpur",
-      "Vihari",
-      "Dera Ghazi Khan",
-      "Dera Ismail Khan",
-      "Kot Addu",
-      "Ahmadpur East",
-      "Hasilpur",
-      "Chishtian",
-      "Haroonabad",
-      "Fort Abbas",
-      "Liaquatpur",
-      "Sadiqabad",
-      "Zahir Pir",
-      "Minchinabad",
-      "Yazman",
-      "Khairpur Tamewali",
-      "Kabirwala",
-      "Mailsi",
-      "Chichawatni",
-      "Arifwala",
-      "Renala Khurd",
-      "Depalpur",
-      "Chunian",
-      "Pattoki",
-      "Muridke",
-      "Gujranwala",
-      "Kamoke",
-      "Wazirabad",
-      "Daska",
-      "Sambrial",
-      "Pasrur",
-      "Zafarwal",
-      "Shakargarh",
-      "Phalia",
-      "Gujrat",
-      "Kharian",
-      "Lalamusa",
-      "Sarai Alamgir",
-      "Gujar Khan",
-      "Murree",
-      "Taxila",
-      "Hassan Abdal",
-      "Haripur",
-    ],
-    Sindh: [
-      "Karachi",
-      "Hyderabad",
-      "Sukkur",
-      "Larkana",
-      "Mirpur Khas",
-      "Kotri",
-      "Nawabshah",
-      "Jacobabad",
-      "Shikarpur",
-      "Khairpur",
-      "Dadu",
-      "Thatta",
-      "Badin",
-      "Tando Adam",
-      "Tando Allahyar",
-      "Sanghar",
-      "Umerkot",
-      "Matiari",
-      "Jamshoro",
-      "Ghotki",
-      "Kashmore",
-      "Kandhkot",
-      "Rohri",
-      "Gambat",
-      "Qambar",
-      "Sehwan",
-      "Naushahro Feroze",
-      "Mehar",
-      "Sakrand",
-      "Shahdadpur",
-      "Digri",
-      "Tharparkar",
-      "Mithi",
-    ],
-    "Khyber Pakhtunkhwa": [
-      "Peshawar",
-      "Mardan",
-      "Mingora",
-      "Abbottabad",
-      "Kohat",
-      "Bannu",
-      "Dera Ismail Khan",
-      "Swabi",
-      "Nowshera",
-      "Chitral",
-      "Haripur",
-      "Mansehra",
-      "Charsadda",
-      "Karak",
-      "Hangu",
-      "Lakki Marwat",
-      "Tank",
-      "Battagram",
-      "Buner",
-      "Dir",
-      "Shangla",
-      "Kohistan",
-      "Tor Ghar",
-      "Malakand",
-      "Timergara",
-    ],
-    Balochistan: [
-      "Quetta",
-      "Gwadar",
-      "Turbat",
-      "Khuzdar",
-      "Chaman",
-      "Zhob",
-      "Loralai",
-      "Dera Bugti",
-      "Sibi",
-      "Mastung",
-      "Kalat",
-      "Nushki",
-      "Pishin",
-      "Washuk",
-      "Kharan",
-      "Panjgur",
-      "Awaran",
-      "Lasbela",
-      "Hub",
-    ],
-    "Azad Kashmir": [
-      "Muzaffarabad",
-      "Mirpur",
-      "Bhimber",
-      "Kotli",
-      "Rawalakot",
-      "Bagh",
-      "Haveli",
-      "Neelum",
-      "Hattian",
-      "Sudhnuti",
-    ],
-    "Gilgit-Baltistan": [
-      "Gilgit",
-      "Skardu",
-      "Hunza",
-      "Diamer",
-      "Ghizer",
-      "Nagar",
-      "Astore",
-      "Kharmang",
-    ],
-  };
+  useEffect(() => {
+    fetch("/api/orders/postex-cities")
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success && data.cities.length > 0) {
+          setCities(data.cities);
+        }
+      })
+      .catch(() => {}) // silent fail — cities still selectable if API down
+      .finally(() => setCitiesLoading(false));
+  }, []);
 
   const subTotal = cartTotal;
   // Check if any item has free shipping - if all items have free shipping, shipping is free
@@ -235,13 +52,12 @@ export default function CheckoutPage() {
   const grandTotal = cartTotal + shippingFee;
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >,
   ) => {
     const { name, value } = e.target;
-    if (name === "state") {
-      setFormData({ ...formData, state: value, city: "" });
-      setAvailableCities(provinceCities[value] || []);
-    } else if (name === "phone") {
+    if (name === "phone") {
       setFormData({ ...formData, [name]: value.replace(/\D/g, "") });
     } else {
       setFormData({ ...formData, [name]: value });
@@ -494,27 +310,16 @@ export default function CheckoutPage() {
                   className={inputClass}
                 />
                 <select
-                  name="state"
-                  value={formData.state}
-                  onChange={handleInputChange}
-                  className={inputClass}
-                >
-                  <option value="">Select Province</option>
-                  {Object.keys(provinceCities).map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
-                <select
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
-                  disabled={!formData.state}
+                  disabled={citiesLoading}
                   className={`${inputClass} disabled:opacity-40`}
                 >
-                  <option value="">Select City</option>
-                  {availableCities.map((city) => (
+                  <option value="">
+                    {citiesLoading ? "Loading cities..." : "Select City *"}
+                  </option>
+                  {cities.map((city) => (
                     <option key={city} value={city}>
                       {city}
                     </option>
