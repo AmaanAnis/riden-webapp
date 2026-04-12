@@ -18,7 +18,6 @@ interface OrderEmailData {
   shippingAddress: {
     address: string;
     city: string;
-    state: string;
     country: string;
     phone: string;
   };
@@ -100,7 +99,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
                         <p style="color:#a16207;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px;">Shipping To</p>
                         <p style="color:#d4a76a;margin:0;font-size:14px;line-height:1.8;">
                             ${data.shippingAddress.address}<br/>
-                            ${data.shippingAddress.city}, ${data.shippingAddress.state}<br/>
+                            ${data.shippingAddress.city}<br/>
                             ${data.shippingAddress.country}<br/>
                             <span style="color:#71717a;">${data.shippingAddress.phone}</span>
                         </p>
@@ -158,7 +157,7 @@ export async function sendOwnerNotificationEmail(data: OrderEmailData) {
                         </tr>
                         <tr>
                             <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;">City</td>
-                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#d4a76a;font-size:13px;">${data.shippingAddress.city}, ${data.shippingAddress.state}</td>
+                            <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#d4a76a;font-size:13px;">${data.shippingAddress.city}</td>
                         </tr>
                         <tr>
                             <td style="padding:10px 0;border-bottom:1px solid #27272a;color:#71717a;font-size:13px;">Address</td>

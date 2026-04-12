@@ -182,7 +182,6 @@ export async function POST(request: NextRequest) {
       shippingAddress: {
         address: shippingAddress.address,
         city: shippingAddress.city,
-        state: shippingAddress.state,
         country: shippingAddress.country,
         phone: shippingAddress.phone,
       },

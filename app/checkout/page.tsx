@@ -26,7 +26,6 @@ export default function CheckoutPage() {
     phone: "",
     email: "",
     city: "",
-    state: "",
     country: "Pakistan",
     paymentMethod: "cash_on_delivery",
   });
@@ -99,10 +98,6 @@ export default function CheckoutPage() {
       toast.error("Please enter your address");
       return false;
     }
-    if (!formData.state) {
-      toast.error("Please select your province");
-      return false;
-    }
     if (!formData.city) {
       toast.error("Please select your city");
       return false;
@@ -130,7 +125,6 @@ export default function CheckoutPage() {
           phone: formData.phone,
           address: formData.address,
           city: formData.city,
-          state: formData.state,
           country: formData.country,
         },
         paymentMethod: formData.paymentMethod,
