@@ -6,9 +6,11 @@ import {
   ShoppingCart,
   ArrowLeft,
   BookOpen,
+  Search,
+  ChevronDown,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -32,6 +34,11 @@ export default function CheckoutPage() {
   const [cities, setCities] = useState<string[]>([]);
   const [citiesLoading, setCitiesLoading] = useState(true);
 
+  // City search state
+  const [citySearch, setCitySearch] = useState("");
+  const [showCityDropdown, setShowCityDropdown] = useState(false);
+  const cityRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     fetch("/api/orders/postex-cities")
       .then((r) => r.json())
@@ -43,6 +50,33 @@ export default function CheckoutPage() {
       .catch(() => {}) // silent fail — cities still selectable if API down
       .finally(() => setCitiesLoading(false));
   }, []);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (cityRef.current && !cityRef.current.contains(e.target as Node)) {
+        setShowCityDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  const filteredCities = cities.filter((c) =>
+    c.toLowerCase().includes(citySearch.toLowerCase()),
+  );
+
+  const handleCitySelect = (city: string) => {
+    setFormData({ ...formData, city });
+    setCitySearch(city);
+    setShowCityDropdown(false);
+  };
+
+  const handleCityInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setCitySearch(e.target.value);
+    setFormData({ ...formData, city: "" }); // clear selection until a city is picked
+    setShowCityDropdown(true);
+  };
 
   const subTotal = cartTotal;
   // Check if any item has free shipping - if all items have free shipping, shipping is free
@@ -303,22 +337,69 @@ export default function CheckoutPage() {
                   placeholder="Email Address"
                   className={inputClass}
                 />
-                <select
-                  name="city"
-                  value={formData.city}
-                  onChange={handleInputChange}
-                  disabled={citiesLoading}
-                  className={`${inputClass} disabled:opacity-40`}
-                >
-                  <option value="">
-                    {citiesLoading ? "Loading cities..." : "Select City *"}
-                  </option>
-                  {cities.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
+
+                {/* Searchable City Combobox */}
+                <div ref={cityRef} className="relative">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
+                    <input
+                      type="text"
+                      value={citySearch}
+                      onChange={handleCityInputChange}
+                      onFocus={() => setShowCityDropdown(true)}
+                      placeholder={
+                        citiesLoading ? "Loading cities..." : "Search City *"
+                      }
+                      disabled={citiesLoading}
+                      autoComplete="off"
+                      className={`${inputClass} pl-9 pr-9 disabled:opacity-40`}
+                    />
+                    <ChevronDown
+                      className={`absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none transition-transform duration-200 ${
+                        showCityDropdown ? "rotate-180" : ""
+                      }`}
+                    />
+                  </div>
+
+                  {/* Dropdown */}
+                  {showCityDropdown && !citiesLoading && (
+                    <div className="absolute z-50 w-full mt-1 bg-zinc-900 border border-amber-900/30 rounded-xl overflow-hidden shadow-2xl shadow-black/60">
+                      <ul className="max-h-52 overflow-y-auto overscroll-contain">
+                        {filteredCities.length > 0 ? (
+                          filteredCities.map((city) => (
+                            <li
+                              key={city}
+                              onMouseDown={(e) => {
+                                // prevent blur from firing before click
+                                e.preventDefault();
+                                handleCitySelect(city);
+                              }}
+                              className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${
+                                formData.city === city
+                                  ? "bg-amber-500/20 text-amber-300"
+                                  : "text-zinc-300 hover:bg-amber-500/10 hover:text-amber-200"
+                              }`}
+                            >
+                              {city}
+                            </li>
+                          ))
+                        ) : (
+                          <li className="px-4 py-3 text-sm text-zinc-600 text-center">
+                            No cities found
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  )}
+
+                  {/* Validation hint — shows when user typed but hasn't selected */}
+                  {citySearch && !formData.city && !showCityDropdown && (
+                    <p className="text-amber-600/70 text-xs mt-1 ml-1">
+                      Please select a city from the list
+                    </p>
+                  )}
+                </div>
+
                 <input
                   name="country"
                   value={formData.country}
