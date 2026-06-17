@@ -339,7 +339,7 @@ export default function CheckoutPage() {
                 />
 
                 {/* Searchable City Combobox */}
-                <div ref={cityRef} className="relative">
+                <div ref={cityRef} className="relative z-50">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
                     <input
@@ -363,7 +363,7 @@ export default function CheckoutPage() {
 
                   {/* Dropdown */}
                   {showCityDropdown && !citiesLoading && (
-                    <div className="absolute z-50 w-full mt-1 bg-zinc-900 border border-amber-900/30 rounded-xl overflow-hidden shadow-2xl shadow-black/60">
+                    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-zinc-900 border border-amber-900/30 rounded-xl overflow-hidden shadow-2xl shadow-black/10 dark:shadow-black/60">
                       <ul className="max-h-52 overflow-y-auto overscroll-contain">
                         {filteredCities.length > 0 ? (
                           filteredCities.map((city) => (
@@ -376,8 +376,8 @@ export default function CheckoutPage() {
                               }}
                               className={`px-4 py-2.5 text-sm cursor-pointer transition-colors ${
                                 formData.city === city
-                                  ? "bg-amber-500/20 text-amber-300"
-                                  : "text-zinc-300 hover:bg-amber-500/10 hover:text-amber-200"
+                                  ? "bg-amber-100 text-black dark:bg-amber-500/20 dark:text-amber-300"
+                                  : "text-black hover:bg-amber-50 dark:text-zinc-300 dark:hover:bg-amber-500/10 dark:hover:text-amber-200"
                               }`}
                             >
                               {city}
@@ -409,7 +409,7 @@ export default function CheckoutPage() {
                 />
               </div>
 
-              <h2 className="text-lg font-black text-amber-100 mb-3 relative z-10">
+              <h2 className="text-lg font-black text-amber-100 mb-3">
                 Payment Method
               </h2>
               <select
@@ -421,7 +421,7 @@ export default function CheckoutPage() {
                 <option value="cash_on_delivery">Cash on Delivery</option>
               </select>
 
-              <div className="space-y-2 mb-5 pb-5 border-b border-amber-900/20 relative z-10">
+              <div className="space-y-2 mb-5 pb-5 border-b border-amber-900/20">
                 <div className="flex justify-between text-sm text-zinc-500">
                   <span>Subtotal</span>
                   <span className="text-amber-100/70">
@@ -449,14 +449,14 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              <div className="flex justify-between font-black mb-5 relative z-10">
+              <div className="flex justify-between font-black mb-5">
                 <span className="text-white">Total</span>
                 <span className="text-xl bg-gradient-to-r from-amber-300 to-amber-400 bg-clip-text text-transparent">
                   Rs.{grandTotal.toFixed(2)}
                 </span>
               </div>
 
-              <div className="space-y-3 relative z-10">
+              <div className="space-y-3">
                 <button
                   onClick={handlePlaceOrder}
                   disabled={loading}

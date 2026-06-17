@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
                 </button>
                 <button
                   onClick={handleBuyNow}
-                  className="flex-1 py-3.5 rounded-xl font-bold text-base transition border border-amber-700/30 text-amber-500/70 hover:bg-amber-400/5 hover:border-amber-600/40 hover:text-amber-400"
+                  className="flex-1 py-3.5 rounded-xl font-bold text-base transition bg-gradient-to-r from-red-800 to-amber-600 text-white hover:from-red-700 hover:to-amber-500 shadow-lg shadow-red-900/30"
                 >
                   Buy Now
                 </button>

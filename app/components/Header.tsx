@@ -1,14 +1,25 @@
 "use client";
-import { ShoppingCart, User, Menu, X, Search, BookOpen } from "lucide-react";
+import {
+  ShoppingCart,
+  User,
+  Menu,
+  X,
+  Search,
+  BookOpen,
+  Moon,
+  Sun,
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "@/app/context/cartContext";
+import { useTheme } from "@/app/context/themeContext";
 import { useRouter, usePathname } from "next/navigation";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { cartCount } = useCart();
+  const { theme, toggleTheme } = useTheme();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -104,6 +115,18 @@ export default function Header() {
 
           {/* Icons */}
           <div className="flex items-center space-x-1">
+            <button
+              onClick={toggleTheme}
+              className="p-2 hover:bg-amber-400/10 rounded-full text-amber-100 hover:text-amber-300 transition"
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5" />
+              ) : (
+                <Moon className="w-5 h-5" />
+              )}
+            </button>
             <button
               onClick={handleAccountClick}
               className="p-2 hover:bg-amber-400/10 rounded-full text-amber-100/50 hover:text-amber-300 transition"

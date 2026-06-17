@@ -1,11 +1,13 @@
 "use client";
-import { LogOut, BookOpen } from "lucide-react";
+import { LogOut, Moon, Sun } from "lucide-react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { toast } from "react-hot-toast";
+import { useTheme } from "@/app/context/themeContext";
 
 export default function AdminHeader() {
   const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
 
   const handleLogout = async () => {
     try {
@@ -32,15 +34,30 @@ export default function AdminHeader() {
             </p>
           </div>
 
-          {/* Logout */}
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/30 border border-red-800/30 text-red-400/80 hover:text-red-300 hover:bg-red-900/40 hover:border-red-700/50 transition text-sm font-semibold"
-            title="Logout"
-          >
-            <LogOut className="w-4 h-4" />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-full border border-amber-900/25 text-amber-100/50 hover:text-amber-300 hover:bg-amber-400/10 transition"
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+
+            {/* Logout */}
+            <button
+              onClick={handleLogout}
+              className="flex items-center gap-2 px-4 py-2 rounded-full bg-red-950/30 border border-red-800/30 text-red-400/80 hover:text-red-300 hover:bg-red-900/40 hover:border-red-700/50 transition text-sm font-semibold"
+              title="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
         </div>
       </div>
     </header>

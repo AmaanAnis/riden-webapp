@@ -411,7 +411,7 @@ export default function VideosPage() {
                                 e.stopPropagation();
                                 handleBuyNow(product);
                               }}
-                              className="bg-amber-400/10 hover:bg-amber-400/20 border border-amber-600/30 hover:border-amber-500/50 text-amber-300 px-2 py-1.5 rounded-xl text-[10px] font-black tracking-wide transition hover:scale-110 duration-200"
+                              className="bg-gradient-to-r from-red-800 to-amber-700 hover:from-red-700 hover:to-amber-600 text-white px-2 py-1.5 rounded-xl text-[10px] font-black tracking-wide transition shadow-lg shadow-red-900/30 hover:scale-110 duration-200"
                             >
                               Buy
                             </button>

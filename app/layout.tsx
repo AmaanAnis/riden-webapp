@@ -8,6 +8,7 @@ import { Toaster } from "react-hot-toast";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import Script from "next/script";
+import { ThemeProvider } from "./context/themeContext";
 // import ChatWidget from "./components/ChatWidget";
 
 const geistSans = Geist({
@@ -31,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <noscript>
           <img
@@ -42,9 +43,19 @@ export default function RootLayout({
           />
         </noscript>
       </head>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-slate-900`}
-      >
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`
+            (function() {
+              try {
+                var theme = localStorage.getItem('riden-theme') === 'dark' ? 'dark' : 'light';
+                document.documentElement.classList.remove(theme === 'dark' ? 'light' : 'dark');
+                document.documentElement.classList.add(theme);
+                document.documentElement.style.colorScheme = theme;
+              } catch (_) {}
+            })();
+          `}
+        </Script>
         <SpeedInsights />
         <Analytics />
         {/* Meta Pixel */}
@@ -62,13 +73,15 @@ export default function RootLayout({
             fbq('track', 'PageView');
           `}
         </Script>
-        <CartProvider>
-          <Header />
-          <main className="min-h-screen">{children}</main>
-          <Footer />
-          {/*<ChatWidget />*/}
-          <Toaster position="top-right" />
-        </CartProvider>
+        <ThemeProvider>
+          <CartProvider>
+            <Header />
+            <main className="min-h-screen">{children}</main>
+            <Footer />
+            {/*<ChatWidget />*/}
+            <Toaster position="top-right" />
+          </CartProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
