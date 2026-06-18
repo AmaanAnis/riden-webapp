@@ -39,6 +39,14 @@ export default function Header() {
 
   const handleCartClick = () => router.push("/cart");
   const handleAccountClick = () => router.push("/admin");
+  const headerIconClass =
+    theme === "dark"
+      ? "text-amber-100/50 hover:text-amber-300"
+      : "text-black hover:text-zinc-800";
+  const themeIconClass =
+    theme === "dark"
+      ? "text-amber-100 hover:text-amber-300"
+      : "text-black hover:text-zinc-800";
 
   return (
     <header className="sticky top-0 z-50 bg-black/80 backdrop-blur-xl border-b border-amber-900/20">
@@ -114,32 +122,44 @@ export default function Header() {
           </form>
 
           {/* Icons */}
-          <div className="flex items-center space-x-1">
+          <div className="flex shrink-0 items-center space-x-1">
             <button
               onClick={toggleTheme}
-              className="p-2 hover:bg-amber-400/10 rounded-full text-amber-100 hover:text-amber-300 transition"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center hover:bg-amber-400/10 rounded-full transition ${themeIconClass}`}
+              style={theme === "light" ? { color: "#000000" } : undefined}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
             >
               {theme === "dark" ? (
-                <Sun className="w-5 h-5" />
+                <Sun className={`w-5 h-5 shrink-0 ${themeIconClass}`} />
               ) : (
-                <Moon className="w-5 h-5" />
+                <Moon
+                  className={`w-5 h-5 shrink-0 ${themeIconClass}`}
+                  style={{ color: "#000000" }}
+                />
               )}
             </button>
             <button
               onClick={handleAccountClick}
-              className="p-2 hover:bg-amber-400/10 rounded-full text-amber-100/50 hover:text-amber-300 transition"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center hover:bg-amber-400/10 rounded-full transition ${headerIconClass}`}
+              style={theme === "light" ? { color: "#000000" } : undefined}
               title="Account"
             >
-              <User className="w-5 h-5" />
+              <User
+                className={`w-5 h-5 shrink-0 ${headerIconClass}`}
+                style={theme === "light" ? { color: "#000000" } : undefined}
+              />
             </button>
             <button
               onClick={handleCartClick}
-              className="p-2 hover:bg-amber-400/10 rounded-full relative text-amber-100/50 hover:text-amber-300 transition"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center hover:bg-amber-400/10 rounded-full relative transition ${headerIconClass}`}
+              style={theme === "light" ? { color: "#000000" } : undefined}
               title="Shopping Cart"
             >
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart
+                className={`w-5 h-5 shrink-0 ${headerIconClass}`}
+                style={theme === "light" ? { color: "#000000" } : undefined}
+              />
               {cartCount > 0 && (
                 <span className="absolute -top-0.5 -right-0.5 bg-gradient-to-r from-red-600 to-amber-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold shadow-lg shadow-red-500/40">
                   {cartCount > 9 ? "9+" : cartCount}

@@ -339,7 +339,7 @@ export default function CheckoutPage() {
                 />
 
                 {/* Searchable City Combobox */}
-                <div ref={cityRef} className="relative z-50">
+                <div ref={cityRef} className="relative">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
                     <input
@@ -363,7 +363,7 @@ export default function CheckoutPage() {
 
                   {/* Dropdown */}
                   {showCityDropdown && !citiesLoading && (
-                    <div className="absolute z-50 w-full mt-1 bg-white dark:bg-zinc-900 border border-amber-900/30 rounded-xl overflow-hidden shadow-2xl shadow-black/10 dark:shadow-black/60">
+                    <div className="relative z-20 w-full mt-1 bg-white dark:bg-zinc-900 border border-amber-900/30 rounded-xl overflow-hidden shadow-2xl shadow-black/10 dark:shadow-black/60">
                       <ul className="max-h-52 overflow-y-auto overscroll-contain">
                         {filteredCities.length > 0 ? (
                           filteredCities.map((city) => (
